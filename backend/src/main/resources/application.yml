@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/montacargas?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=UTC}
+    username: ${DB_USUARIO}
+    password: ${DB_CLAVE}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none        # el esquema lo crea Flyway (db/migration)
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+  forward-headers-strategy: framework   # detrás de nginx/proxy usa la IP real del cliente
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}               # mínimo 32 caracteres
+  cors:
+    origins: ${CORS_ORIGINS:http://localhost:3000}
+  admin:
+    usuario: ${ADMIN_USUARIO:}          # solo se usa si la tabla usuario está vacía
+    clave: ${ADMIN_CLAVE:}
