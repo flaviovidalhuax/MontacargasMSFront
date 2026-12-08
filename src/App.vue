@@ -50,7 +50,9 @@ const enlaces = computed(() => [
   { title: 'Venta', to: '/venta' },
   { title: 'Galería', to: '/galeria' },
   { title: 'Contacto', to: '/contacto' },
-  sesion.value ? { title: 'Orden de servicio', to: '/orden' } : { title: 'Acceso', to: '/acceso' },
+  ...(sesion.value
+    ? [{ title: 'Nueva orden', to: '/orden' }, { title: 'Órdenes', to: '/ordenes' }]
+    : [{ title: 'Acceso', to: '/acceso' }]),
 ])
 </script>
 

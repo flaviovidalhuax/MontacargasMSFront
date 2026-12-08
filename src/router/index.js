@@ -7,6 +7,7 @@ import Galery from '../views/Galery.vue'
 import Contac from '../views/Contac.vue'
 import Login from '../views/Login.vue'
 import Orden from '../views/Orden.vue'
+import Ordenes from '../views/Ordenes.vue'
 import { sesion } from '../data/auth'
 
 const routes = [
@@ -17,6 +18,7 @@ const routes = [
   { path: '/contacto', alias: ['/Cont', '/ServiceOport'], name: 'Contact', component: Contac },
   { path: '/acceso', name: 'Login', component: Login },
   { path: '/orden', name: 'Orden', component: Orden, meta: { privada: true } },
+  { path: '/ordenes', name: 'Ordenes', component: Ordenes, meta: { privada: true } },
   { path: '/servicio1', redirect: '/mantenimiento' },
   { path: '/servicio2', redirect: '/mantenimiento' },
   { path: '/servicio3', redirect: '/mantenimiento' },

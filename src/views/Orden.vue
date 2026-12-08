@@ -27,10 +27,13 @@
         <canvas ref="lienzo" class="firma" width="600" height="200" aria-label="Recuadro para firmar"
           @pointerdown="empezar" @pointermove="trazar" @pointerup="terminar" @pointerleave="terminar" />
         <div class="acciones mt-2">
-          <v-btn variant="outlined" @click="limpiar">Borrar firma</v-btn>
-          <v-btn color="primary" prepend-icon="mdi-file-pdf-box" :disabled="!listo" @click="imprimir">Guardar como PDF</v-btn>
+          <v-btn variant="outlined" :disabled="guardada" @click="limpiar">Borrar firma</v-btn>
+          <v-btn color="primary" prepend-icon="mdi-content-save" :disabled="!listo || guardada" :loading="guardando" @click="guardar">Guardar orden</v-btn>
+          <v-btn variant="tonal" prepend-icon="mdi-file-pdf-box" :disabled="!listo" @click="imprimir">Guardar como PDF</v-btn>
+          <v-btn v-if="guardada" variant="text" prepend-icon="mdi-plus" to="/orden">Nueva orden</v-btn>
         </div>
-        <p v-if="!listo" class="nota">Para generar el PDF falta: empresa, cliente que firma y firma.</p>
+        <v-alert v-if="aviso" :type="avisoTipo" variant="tonal" class="mt-3">{{ aviso }}</v-alert>
+        <p v-if="!listo" class="nota">Para guardar falta: empresa, cliente que firma y firma.</p>
         <p class="nota">En la ventana de impresión elige "Guardar como PDF" como destino.</p>
       </v-form>
     </div>
@@ -68,7 +71,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { crearOrden, obtenerOrden } from '@/data/api'
 
 const acciones = ['Mantenimiento preventivo', 'Mantenimiento correctivo', 'Asesoría', 'Venta', 'Otro']
 const f = reactive({
@@ -115,6 +120,7 @@ function terminar () {
   firma.value = lienzo.value!.toDataURL('image/png')
 }
 function limpiar () {
+  if (!lienzo.value) return
   ctx().clearRect(0, 0, lienzo.value!.width, lienzo.value!.height)
   firma.value = ''
 }
@@ -128,6 +134,72 @@ onMounted(() => {
 })
 
 const listo = computed(() => Boolean(f.empresa && f.firmante && firma.value))
+
+// Guardar en el servidor / abrir una orden guardada (/orden?id=5)
+const route = useRoute()
+const guardando = ref(false)
+const guardada = ref(false)
+const aviso = ref('')
+const avisoTipo = ref<'success' | 'error'>('success')
+
+async function guardar () {
+  guardando.value = true
+  aviso.value = ''
+  try {
+    const o = await crearOrden({
+      numeroCliente: f.numeroCliente,
+      empresa: f.empresa,
+      accion: f.accion,
+      actividades: f.actividades,
+      costo: f.costo === '' ? null : Number(f.costo),
+      materiales: materialesUsados.value.map(m => ({ nombre: m.nombre, cantidad: m.cantidad === '' ? null : Number(m.cantidad) })),
+      firmante: f.firmante,
+      firma: firma.value,
+    })
+    guardada.value = true
+    avisoTipo.value = 'success'
+    aviso.value = `Orden #${o.id} guardada. Ya puedes guardarla como PDF.`
+  } catch (e) {
+    avisoTipo.value = 'error'
+    aviso.value = e instanceof Error ? e.message : 'No se pudo guardar.'
+  } finally {
+    guardando.value = false
+  }
+}
+
+function vaciar () {
+  Object.assign(f, { numeroCliente: '', empresa: '', accion: acciones[0], actividades: '', costo: '', firmante: '' })
+  f.materiales = [{ nombre: '', cantidad: '' }]
+  if (lienzo.value) limpiar()
+  firma.value = ''
+  guardada.value = false
+  aviso.value = ''
+}
+
+async function cargar (id: unknown) {
+  vaciar()
+  if (typeof id !== 'string') return
+  try {
+    const o = await obtenerOrden(Number(id))
+    Object.assign(f, {
+      numeroCliente: o.numeroCliente ?? '',
+      empresa: o.empresa,
+      accion: o.accion,
+      actividades: o.actividades ?? '',
+      costo: o.costo === null ? '' : String(o.costo),
+      firmante: o.firmante,
+    })
+    f.materiales = o.materiales.map(m => ({ nombre: m.nombre, cantidad: m.cantidad === null ? '' : String(m.cantidad) }))
+    firma.value = o.firma
+    guardada.value = true
+    avisoTipo.value = 'success'
+    aviso.value = `Orden #${o.id} guardada el ${new Date(o.creadoEn).toLocaleString('es-MX')}.`
+  } catch (e) {
+    avisoTipo.value = 'error'
+    aviso.value = e instanceof Error ? e.message : 'No se pudo abrir la orden.'
+  }
+}
+watch(() => route.query.id, cargar, { immediate: true })
 function imprimir () { window.print() }
 </script>
 

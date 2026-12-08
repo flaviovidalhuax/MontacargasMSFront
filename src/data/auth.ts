@@ -1,30 +1,21 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-/**
- * Acceso básico. Usuario y clave se leen de un archivo .env (ver .env.example).
- * AVISO: en un sitio sin servidor, esta clave viaja dentro del código que
- * descarga el navegador, así que solo frena a visitantes casuales.
- * Para proteger datos de clientes se necesita un servidor con autenticación real.
- */
-const usuarioValido = import.meta.env.VITE_USUARIO as string | undefined
-const claveValida = import.meta.env.VITE_CLAVE as string | undefined
+/** El token (JWT) lo entrega la API al iniciar sesión. Se guarda solo mientras dure la pestaña. */
+const KEY = 'ms-token'
 
-const KEY = 'ms-sesion'
-function leer (): boolean {
-  try { return sessionStorage.getItem(KEY) === '1' } catch { return false }
+function leer (): string | null {
+  try { return sessionStorage.getItem(KEY) } catch { return null }
 }
 
-export const sesion = ref(leer())
-export const configurado = Boolean(usuarioValido && claveValida)
+export const token = ref<string | null>(leer())
+export const sesion = computed(() => token.value !== null)
 
-export function entrar (usuario: string, clave: string): boolean {
-  if (!configurado || usuario !== usuarioValido || clave !== claveValida) return false
-  sesion.value = true
-  try { sessionStorage.setItem(KEY, '1') } catch { /* sin almacenamiento */ }
-  return true
+export function guardarToken (valor: string) {
+  token.value = valor
+  try { sessionStorage.setItem(KEY, valor) } catch { /* sin almacenamiento */ }
 }
 
 export function salir () {
-  sesion.value = false
+  token.value = null
   try { sessionStorage.removeItem(KEY) } catch { /* sin almacenamiento */ }
 }
