@@ -5,6 +5,9 @@ import Mantenimiento from '../views/Mantenimiento.vue'
 import Venta from '../views/Venta.vue'
 import Galery from '../views/Galery.vue'
 import Contac from '../views/Contac.vue'
+import Login from '../views/Login.vue'
+import Orden from '../views/Orden.vue'
+import { sesion } from '../data/auth'
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -12,6 +15,8 @@ const routes = [
   { path: '/venta', name: 'Venta', component: Venta },
   { path: '/galeria', alias: '/Galery', name: 'Galery', component: Galery },
   { path: '/contacto', alias: ['/Cont', '/ServiceOport'], name: 'Contact', component: Contac },
+  { path: '/acceso', name: 'Login', component: Login },
+  { path: '/orden', name: 'Orden', component: Orden, meta: { privada: true } },
   { path: '/servicio1', redirect: '/mantenimiento' },
   { path: '/servicio2', redirect: '/mantenimiento' },
   { path: '/servicio3', redirect: '/mantenimiento' },
@@ -22,6 +27,10 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   scrollBehavior: () => ({ top: 0 })
+})
+
+router.beforeEach(to => {
+  if (to.meta.privada && !sesion.value) return { path: '/acceso', query: { destino: to.fullPath } }
 })
 
 export default router

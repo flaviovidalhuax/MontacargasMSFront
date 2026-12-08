@@ -6,6 +6,7 @@
       <div class="d-none d-md-flex">
         <v-btn v-for="e in enlaces" :key="e.to" :to="e.to">{{ e.title }}</v-btn>
       </div>
+      <v-btn v-if="sesion" class="d-none d-md-flex" prepend-icon="mdi-logout" @click="cerrar">Salir</v-btn>
       <v-btn icon="mdi-theme-light-dark" aria-label="Cambiar tema" @click="theme.cycle()" />
     </v-app-bar>
 
@@ -31,22 +32,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useTheme } from 'vuetify'
 import Footer from '@/components/Footer.vue'
 import { enlaceWhatsApp } from '@/data/empresa'
+import { salir, sesion } from '@/data/auth'
 
 const route = useRoute()
+const router = useRouter()
+function cerrar () { salir(); router.push('/') }
 const theme = useTheme()
 const menu = ref(false)
-const enlaces = [
+const enlaces = computed(() => [
   { title: 'Inicio', to: '/' },
   { title: 'Mantenimiento', to: '/mantenimiento' },
   { title: 'Venta', to: '/venta' },
   { title: 'Galería', to: '/galeria' },
   { title: 'Contacto', to: '/contacto' },
-]
+  sesion.value ? { title: 'Orden de servicio', to: '/orden' } : { title: 'Acceso', to: '/acceso' },
+])
 </script>
 
 <style scoped>
