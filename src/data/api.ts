@@ -70,6 +70,17 @@ export async function iniciarSesion (usuario: string, clave: string) {
   guardarToken(r.token)
 }
 
+export async function registrarUsuario (d: { usuario: string, correo: string, clave: string, codigo: string }) {
+  const r = await pedir<{ token: string }>('/auth/registro', { method: 'POST', body: JSON.stringify(d) })
+  guardarToken(r.token)
+}
+
+export const solicitarRecuperacion = (correo: string) =>
+  pedir<{ mensaje: string }>('/auth/olvide', { method: 'POST', body: JSON.stringify({ correo }) })
+
+export const restablecerClave = (token: string, clave: string) =>
+  pedir<{ mensaje: string }>('/auth/restablecer', { method: 'POST', body: JSON.stringify({ token, clave }) })
+
 export const crearOrden = (o: OrdenNueva) => pedir<OrdenDetalle>('/ordenes', { method: 'POST', body: JSON.stringify(o) })
 export const listarOrdenes = () => pedir<OrdenResumen[]>('/ordenes')
 export const obtenerOrden = (id: number) => pedir<OrdenDetalle>(`/ordenes/${id}`)

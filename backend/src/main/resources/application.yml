@@ -24,3 +24,10 @@ app:
   admin:
     usuario: ${ADMIN_USUARIO:}          # solo se usa si la tabla usuario está vacía
     clave: ${ADMIN_CLAVE:}
+    correo: ${ADMIN_CORREO:}            # opcional, para poder recuperar la contraseña
+  registro:
+    codigo: ${CODIGO_REGISTRO:}         # código que se pide para crear cuentas; vacío = registro deshabilitado
+  recuperacion:
+    url-base: ${APP_URL:http://localhost:3000}   # dirección pública del sitio, para el enlace del correo
+    remitente: ${MAIL_REMITENTE:}
+    mostrar-enlace-en-log: false        # solo para pruebas locales sin SMTP

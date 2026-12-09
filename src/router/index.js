@@ -8,6 +8,9 @@ import Contac from '../views/Contac.vue'
 import Login from '../views/Login.vue'
 import Orden from '../views/Orden.vue'
 import Ordenes from '../views/Ordenes.vue'
+import Registro from '../views/Registro.vue'
+import Recuperar from '../views/Recuperar.vue'
+import Restablecer from '../views/Restablecer.vue'
 import { sesion } from '../data/auth'
 
 const routes = [
@@ -17,6 +20,9 @@ const routes = [
   { path: '/galeria', alias: '/Galery', name: 'Galery', component: Galery },
   { path: '/contacto', alias: ['/Cont', '/ServiceOport'], name: 'Contact', component: Contac },
   { path: '/acceso', name: 'Login', component: Login },
+  { path: '/registro', name: 'Registro', component: Registro },
+  { path: '/recuperar', name: 'Recuperar', component: Recuperar },
+  { path: '/restablecer', name: 'Restablecer', component: Restablecer },
   { path: '/orden', name: 'Orden', component: Orden, meta: { privada: true } },
   { path: '/ordenes', name: 'Ordenes', component: Ordenes, meta: { privada: true } },
   { path: '/servicio1', redirect: '/mantenimiento' },
@@ -32,6 +38,7 @@ const router = createRouter({
 })
 
 router.beforeEach(to => {
+  if (sesion.value && (to.name === 'Login' || to.name === 'Registro')) return '/orden'
   if (to.meta.privada && !sesion.value) return { path: '/acceso', query: { destino: to.fullPath } }
 })
 

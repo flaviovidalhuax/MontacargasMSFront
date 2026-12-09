@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/auth")
 class AuthController {
 
-  record LoginRequest(@NotBlank @Size(max = 60) String usuario, @NotBlank @Size(max = 100) String clave) {}
+  record LoginRequest(@NotBlank @Size(max = 60) String usuario, @NotBlank @Size(max = 72) String clave) {}
 
   record LoginResponse(String token, String usuario) {}
 

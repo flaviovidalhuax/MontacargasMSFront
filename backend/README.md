@@ -16,6 +16,11 @@ GRANT ALL ON montacargas.* TO 'ms_api'@'localhost';
 | `DB_URL` | Opcional. Por defecto `jdbc:mysql://localhost:3306/montacargas` |
 | `JWT_SECRET` | Obligatoria, mínimo 32 caracteres aleatorios |
 | `ADMIN_USUARIO`, `ADMIN_CLAVE` | Crean el primer usuario si no hay ninguno (clave de 10+ caracteres) |
+| `ADMIN_CORREO` | Opcional: correo del primer usuario, para recuperar su contraseña |
+| `CODIGO_REGISTRO` | Código que se pide al crear cuentas. Vacío = el registro queda deshabilitado |
+| `APP_URL` | Dirección pública del sitio (para el enlace del correo). Por defecto `http://localhost:3000` |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Servidor SMTP para enviar el correo de recuperación |
+| `MAIL_REMITENTE` | Correo "de" (normalmente igual al usuario SMTP) |
 | `CORS_ORIGINS` | Dominios del frontend separados por coma. Por defecto `http://localhost:3000` |
 
 ## 3. Arrancar
@@ -26,6 +31,9 @@ mvn spring-boot:run
 
 ## Endpoints
 - `POST /api/auth/login` `{usuario, clave}` devuelve `{token, usuario}` (JWT de 8 horas)
+- `POST /api/auth/registro` `{usuario, correo, clave, codigo}` crea la cuenta y devuelve el token
+- `POST /api/auth/olvide` `{correo}` envía el enlace de recuperación (responde igual exista o no el correo)
+- `POST /api/auth/restablecer` `{token, clave}` cambia la contraseña (el enlace vale 30 minutos y es de un solo uso)
 - `POST /api/ordenes` crea una orden con su firma (requiere `Authorization: Bearer <token>`)
 - `GET /api/ordenes` últimas 100 órdenes
 - `GET /api/ordenes/{id}` orden completa con firma
@@ -34,3 +42,13 @@ mvn spring-boot:run
 - Usa HTTPS en producción (el token y los datos viajan por la red).
 - La clave se guarda con BCrypt. Hay límite de 5 intentos fallidos por IP y usuario cada 15 minutos (en memoria).
 - Para más usuarios, inserta filas en `usuario` con una clave BCrypt, o amplía el proyecto con un endpoint de alta.
+
+## Recuperación de contraseña
+Se envía un correo con un enlace de un solo uso (30 minutos). Sin SMTP configurado, el correo no sale.
+Para pruebas locales puedes poner `app.recuperacion.mostrar-enlace-en-log: true` y copiar el enlace de la consola;
+no lo dejes activo en producción.
+Si tu usuario inicial se creó antes de esta versión no tiene correo; asígnalo con:
+```sql
+UPDATE usuario SET correo = 'tu@correo.com' WHERE nombre = 'tu_usuario';
+```
+Cambiar la contraseña no cierra las sesiones ya abiertas: su token sigue válido hasta que vence (8 horas).

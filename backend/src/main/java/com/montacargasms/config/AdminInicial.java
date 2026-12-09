@@ -18,13 +18,15 @@ class AdminInicial implements CommandLineRunner {
   private final PasswordEncoder encoder;
   private final String nombre;
   private final String clave;
+  private final String correo;
 
   AdminInicial(UsuarioRepository usuarios, PasswordEncoder encoder,
-      @Value("${app.admin.usuario}") String nombre, @Value("${app.admin.clave}") String clave) {
+      @Value("${app.admin.usuario}") String nombre, @Value("${app.admin.clave}") String clave, @Value("${app.admin.correo}") String correo) {
     this.usuarios = usuarios;
     this.encoder = encoder;
     this.nombre = nombre;
     this.clave = clave;
+    this.correo = correo.isBlank() ? null : correo.trim().toLowerCase();
   }
 
   @Override
@@ -34,7 +36,7 @@ class AdminInicial implements CommandLineRunner {
       log.warn("No hay usuarios. Define ADMIN_USUARIO y ADMIN_CLAVE (mínimo 10 caracteres) para crear el primero.");
       return;
     }
-    usuarios.save(new Usuario(nombre.trim(), encoder.encode(clave)));
+    usuarios.save(new Usuario(nombre.trim(), correo, encoder.encode(clave)));
     log.info("Usuario inicial '{}' creado.", nombre.trim());
   }
 }

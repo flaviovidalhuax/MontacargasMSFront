@@ -9,6 +9,11 @@
       <v-alert v-if="error" type="error" class="mb-4" variant="tonal">{{ error }}</v-alert>
       <v-btn type="submit" color="primary" size="large" :loading="cargando">Entrar</v-btn>
     </v-form>
+
+    <p class="enlaces">
+      <router-link to="/recuperar">¿Olvidaste tu contraseña?</router-link>
+      <router-link to="/registro">Crear cuenta</router-link>
+    </p>
   </section>
 </template>
 
@@ -40,4 +45,5 @@ async function enviar () {
 
 <style scoped>
 .estrecha { max-width: 460px; }
+.enlaces { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
 </style>

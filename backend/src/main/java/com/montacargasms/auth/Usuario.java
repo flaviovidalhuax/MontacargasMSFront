@@ -16,6 +16,9 @@ public class Usuario {
   @Column(nullable = false, unique = true, length = 60)
   private String nombre;
 
+  @Column(unique = true, length = 150)
+  private String correo;
+
   @Column(nullable = false, length = 100)
   private String claveHash;
 
@@ -24,11 +27,15 @@ public class Usuario {
 
   protected Usuario() {}
 
-  public Usuario(String nombre, String claveHash) {
+  public Usuario(String nombre, String correo, String claveHash) {
     this.nombre = nombre;
+    this.correo = correo;
     this.claveHash = claveHash;
   }
 
+  public Long getId() { return id; }
   public String getNombre() { return nombre; }
+  public String getCorreo() { return correo; }
+  public void setClaveHash(String claveHash) { this.claveHash = claveHash; }
   public String getClaveHash() { return claveHash; }
 }
