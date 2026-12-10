@@ -49,7 +49,12 @@ class CuentaService {
     this.encoder = encoder;
     this.limitador = limitador;
     this.correo = correo;
-    this.codigoRegistro = codigoRegistro;
+    this.codigoRegistro = codigoRegistro.trim();
+    if (this.codigoRegistro.isEmpty()) {
+      log.warn("Registro deshabilitado: CODIGO_REGISTRO está vacío.");
+    } else {
+      log.info("Registro habilitado; el código configurado tiene {} caracteres.", this.codigoRegistro.length());
+    }
     this.urlBase = urlBase.endsWith("/") ? urlBase.substring(0, urlBase.length() - 1) : urlBase;
     this.remitente = remitente;
     this.mostrarEnlace = mostrarEnlace;
@@ -62,7 +67,7 @@ class CuentaService {
     }
     String llave = "registro|" + ip;
     limitador.verificar(llave);
-    if (!MessageDigest.isEqual(codigo.getBytes(StandardCharsets.UTF_8), codigoRegistro.getBytes(StandardCharsets.UTF_8))) {
+    if (!MessageDigest.isEqual(codigo.trim().getBytes(StandardCharsets.UTF_8), codigoRegistro.getBytes(StandardCharsets.UTF_8))) {
       limitador.fallo(llave);
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El código de registro no es correcto.");
     }
