@@ -12,8 +12,6 @@ export class ApiError extends Error {
   }
 }
 
-export interface Material { nombre: string, cantidad: number | null }
-
 /** Datos del formato "Orden de servicio". Lo vacío viaja como null. */
 export interface OrdenNueva {
   numeroOrden: number | null
@@ -21,7 +19,6 @@ export interface OrdenNueva {
   horaEntrada: string | null
   horaSalida: string | null
   empresa: string
-  numeroCliente: string | null
   servicioRequeridoPor: string | null
   marca: string | null
   modelo: string | null
@@ -35,9 +32,6 @@ export interface OrdenNueva {
   descripcionFalla: string | null
   accionCorrectiva: string | null
   comentarios: string | null
-  accion: string | null
-  costo: number | null
-  materiales: Material[]
   tecnico: string | null
   firmaTecnico: string | null
   firmante: string | null

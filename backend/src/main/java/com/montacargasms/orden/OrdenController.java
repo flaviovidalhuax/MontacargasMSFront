@@ -1,7 +1,6 @@
 package com.montacargasms.orden;
 
 import com.montacargasms.orden.OrdenDto.Detalle;
-import com.montacargasms.orden.OrdenDto.MaterialDto;
 import com.montacargasms.orden.OrdenDto.Solicitud;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -74,10 +73,9 @@ class OrdenController {
 
   private static Detalle aDetalle(OrdenServicio o) {
     return new Detalle(o.getId(), o.getNumeroOrden(), o.getFecha(), o.getHoraEntrada(), o.getHoraSalida(),
-        o.getEmpresa(), o.getNumeroCliente(), o.getServicioRequeridoPor(), o.getMarca(), o.getModelo(), o.getSerie(),
+        o.getEmpresa(), o.getServicioRequeridoPor(), o.getMarca(), o.getModelo(), o.getSerie(),
         o.getNoEquipo(), o.getMotor(), o.getLlantas(), o.getCapacidad(), o.getHorometro(), o.getEstadoEquipo(),
-        o.getDescripcionFalla(), o.getAccionCorrectiva(), o.getComentarios(), o.getAccion(), o.getCosto(),
-        o.getMateriales().stream().map(m -> new MaterialDto(m.nombre(), m.cantidad())).toList(),
+        o.getDescripcionFalla(), o.getAccionCorrectiva(), o.getComentarios(),
         o.getTecnico(), o.getFirmaTecnico(), o.getFirmante(), o.getFirma(), o.getCreadoPor(), o.getCreadoEn());
   }
 }

@@ -22,9 +22,7 @@
         </div>
         <div class="campos">
           <v-text-field id="empresa" v-model="f.empresa" label="Cliente *" />
-          <v-text-field id="numeroCliente" v-model="f.numeroCliente" label="Número de cliente (opcional)" />
           <v-text-field id="servicioRequeridoPor" v-model="f.servicioRequeridoPor" label="Servicio requerido por" />
-          <v-select id="accion" v-model="f.accion" :items="tiposServicio" label="Tipo de servicio (opcional)" clearable />
         </div>
 
         <h2 class="subtitulo">Equipo</h2>
@@ -48,20 +46,6 @@
         <v-textarea id="descripcionFalla" v-model="f.descripcionFalla" label="Descripción de la falla" rows="3" class="mt-4" />
         <v-textarea id="accionCorrectiva" v-model="f.accionCorrectiva" label="Acción correctiva" rows="4" />
         <v-textarea id="comentarios" v-model="f.comentarios" label="Comentarios" rows="2" />
-
-        <v-expansion-panels class="my-4">
-          <v-expansion-panel title="Refacciones y costo (opcional)">
-            <v-expansion-panel-text>
-              <div v-for="(m, i) in f.materiales" :key="i" class="material">
-                <v-text-field v-model="m.nombre" label="Material" density="compact" hide-details />
-                <v-text-field v-model="m.cantidad" label="Cantidad" density="compact" hide-details type="number" min="0" />
-                <v-btn icon="mdi-delete" variant="text" aria-label="Quitar material" @click="f.materiales.splice(i, 1)" />
-              </div>
-              <v-btn class="my-3" prepend-icon="mdi-plus" variant="tonal" @click="f.materiales.push({ nombre: '', cantidad: '' })">Agregar material</v-btn>
-              <v-text-field id="costo" v-model="f.costo" label="Costo (MXN)" type="number" min="0" step="0.01" prefix="$" />
-            </v-expansion-panel-text>
-          </v-expansion-panel>
-        </v-expansion-panels>
 
         <div class="campos">
           <div>
@@ -92,8 +76,6 @@ import DocumentoOrden from '@/components/DocumentoOrden.vue'
 import FirmaPad from '@/components/FirmaPad.vue'
 import { crearOrden, obtenerOrden, type OrdenNueva } from '@/data/api'
 
-const tiposServicio = ['Mantenimiento preventivo', 'Mantenimiento correctivo', 'Asesoría', 'Venta', 'Otro']
-
 function hoy () {
   return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
@@ -105,9 +87,7 @@ function vacio () {
     horaEntrada: '',
     horaSalida: '',
     empresa: '',
-    numeroCliente: '',
     servicioRequeridoPor: '',
-    accion: '',
     marca: '',
     modelo: '',
     serie: '',
@@ -120,8 +100,6 @@ function vacio () {
     descripcionFalla: '',
     accionCorrectiva: '',
     comentarios: '',
-    costo: '',
-    materiales: [{ nombre: '', cantidad: '' }],
     tecnico: '',
     firmaTecnico: '',
     firmante: '',
@@ -150,9 +128,7 @@ async function guardar () {
       horaEntrada: nulo(f.horaEntrada),
       horaSalida: nulo(f.horaSalida),
       empresa: f.empresa.trim(),
-      numeroCliente: nulo(f.numeroCliente),
       servicioRequeridoPor: nulo(f.servicioRequeridoPor),
-      accion: nulo(f.accion),
       marca: nulo(f.marca),
       modelo: nulo(f.modelo),
       serie: nulo(f.serie),
@@ -165,8 +141,6 @@ async function guardar () {
       descripcionFalla: nulo(f.descripcionFalla),
       accionCorrectiva: nulo(f.accionCorrectiva),
       comentarios: nulo(f.comentarios),
-      costo: num(f.costo),
-      materiales: f.materiales.filter(m => m.nombre.trim()).map(m => ({ nombre: m.nombre.trim(), cantidad: num(m.cantidad) })),
       tecnico: nulo(f.tecnico),
       firmaTecnico: nulo(f.firmaTecnico),
       firmante: nulo(f.firmante),
@@ -196,9 +170,7 @@ async function cargar (id: unknown) {
       horaEntrada: t(o.horaEntrada).slice(0, 5),
       horaSalida: t(o.horaSalida).slice(0, 5),
       empresa: o.empresa,
-      numeroCliente: t(o.numeroCliente),
       servicioRequeridoPor: t(o.servicioRequeridoPor),
-      accion: t(o.accion),
       marca: t(o.marca),
       modelo: t(o.modelo),
       serie: t(o.serie),
@@ -211,8 +183,6 @@ async function cargar (id: unknown) {
       descripcionFalla: t(o.descripcionFalla),
       accionCorrectiva: t(o.accionCorrectiva),
       comentarios: t(o.comentarios),
-      costo: o.costo === null ? '' : String(o.costo),
-      materiales: o.materiales.map(m => ({ nombre: m.nombre, cantidad: m.cantidad === null ? '' : String(m.cantidad) })),
       tecnico: t(o.tecnico),
       firmaTecnico: t(o.firmaTecnico),
       firmante: t(o.firmante),
@@ -234,7 +204,6 @@ watch(() => route.query.id, cargar, { immediate: true })
 
 <style scoped>
 .campos { display: grid; gap: 0 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-.material { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
 .etiqueta { margin: 8px 0 0; font-weight: 600; }
 .nota { margin-top: 8px; opacity: .75; font-size: .85rem; }
 </style>

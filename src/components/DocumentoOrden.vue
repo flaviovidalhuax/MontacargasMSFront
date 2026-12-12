@@ -40,15 +40,6 @@
     <section class="bloque"><h3>Descripción de la falla</h3><p>{{ orden.descripcionFalla }}</p></section>
     <section class="bloque"><h3>Acción correctiva</h3><p>{{ orden.accionCorrectiva }}</p></section>
 
-    <section v-if="materiales.length || orden.costo" class="bloque">
-      <h3>Refacciones y costo</h3>
-      <table v-if="materiales.length">
-        <thead><tr><th>Material</th><th>Cantidad</th></tr></thead>
-        <tbody><tr v-for="(m, i) in materiales" :key="i"><td>{{ m.nombre }}</td><td>{{ m.cantidad }}</td></tr></tbody>
-      </table>
-      <p v-if="orden.costo">Costo: <strong>{{ costo }}</strong></p>
-    </section>
-
     <section class="bloque"><h3>Comentarios</h3><p>{{ orden.comentarios }}</p></section>
 
     <div class="firmas">
@@ -92,8 +83,6 @@ export interface DatosOrden {
   descripcionFalla: string
   accionCorrectiva: string
   comentarios: string
-  costo: string
-  materiales: { nombre: string, cantidad: string }[]
   tecnico: string
   firmaTecnico: string
   firmante: string
@@ -107,8 +96,6 @@ const fecha = computed(() => {
   return a && m && d ? `${d}/${m}/${a}` : ''
 })
 const hora = (h: string) => h.slice(0, 5)
-const materiales = computed(() => props.orden.materiales.filter(m => m.nombre))
-const costo = computed(() => Number(props.orden.costo).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }))
 </script>
 
 <style scoped>
@@ -135,8 +122,6 @@ const costo = computed(() => Number(props.orden.costo).toLocaleString('es-MX', {
 .bloque { margin-bottom: 10px; }
 .bloque h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #1a3d7c; margin: 0 0 2px; }
 .bloque p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 3.2em; border-bottom: 1px solid #333; }
-.bloque table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
-.bloque th, .bloque td { border: 1px solid #999; padding: 4px 8px; text-align: left; }
 
 .firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 22px; }
 .firmas > div { display: flex; flex-direction: column; min-width: 0; }

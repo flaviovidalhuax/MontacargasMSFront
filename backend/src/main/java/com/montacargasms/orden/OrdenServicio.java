@@ -1,26 +1,16 @@
 package com.montacargasms.orden;
 
-import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Embeddable;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 public class OrdenServicio {
-
-  @Embeddable
-  public record Material(String nombre, BigDecimal cantidad) {}
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,7 +27,6 @@ public class OrdenServicio {
   @Column(nullable = false)
   private String empresa;
 
-  private String numeroCliente;
   private String servicioRequeridoPor;
   private String marca;
   private String modelo;
@@ -60,11 +49,6 @@ public class OrdenServicio {
   @Column(columnDefinition = "TEXT")
   private String comentarios;
 
-  /** Tipo de servicio (preventivo, correctivo...). Opcional. */
-  private String accion;
-
-  private BigDecimal costo;
-
   private String tecnico;
 
   @Column(columnDefinition = "MEDIUMTEXT")
@@ -82,10 +66,6 @@ public class OrdenServicio {
   @Column(nullable = false)
   private Instant creadoEn = Instant.now();
 
-  @ElementCollection
-  @CollectionTable(name = "orden_material", joinColumns = @JoinColumn(name = "orden_id"))
-  private List<Material> materiales = new ArrayList<>();
-
   protected OrdenServicio() {}
 
   static OrdenServicio desde(OrdenDto.Solicitud s, int numeroOrden, String usuario) {
@@ -95,7 +75,6 @@ public class OrdenServicio {
     o.horaEntrada = s.horaEntrada();
     o.horaSalida = s.horaSalida();
     o.empresa = s.empresa().trim();
-    o.numeroCliente = nulo(s.numeroCliente());
     o.servicioRequeridoPor = nulo(s.servicioRequeridoPor());
     o.marca = nulo(s.marca());
     o.modelo = nulo(s.modelo());
@@ -109,16 +88,11 @@ public class OrdenServicio {
     o.descripcionFalla = nulo(s.descripcionFalla());
     o.accionCorrectiva = nulo(s.accionCorrectiva());
     o.comentarios = nulo(s.comentarios());
-    o.accion = nulo(s.accion());
-    o.costo = s.costo();
     o.tecnico = nulo(s.tecnico());
     o.firmaTecnico = nulo(s.firmaTecnico());
     o.firmante = nulo(s.firmante());
     o.firma = nulo(s.firma());
     o.creadoPor = usuario;
-    if (s.materiales() != null) {
-      s.materiales().forEach(m -> o.materiales.add(new Material(m.nombre().trim(), m.cantidad())));
-    }
     return o;
   }
 
@@ -132,7 +106,6 @@ public class OrdenServicio {
   public LocalTime getHoraEntrada() { return horaEntrada; }
   public LocalTime getHoraSalida() { return horaSalida; }
   public String getEmpresa() { return empresa; }
-  public String getNumeroCliente() { return numeroCliente; }
   public String getServicioRequeridoPor() { return servicioRequeridoPor; }
   public String getMarca() { return marca; }
   public String getModelo() { return modelo; }
@@ -146,13 +119,10 @@ public class OrdenServicio {
   public String getDescripcionFalla() { return descripcionFalla; }
   public String getAccionCorrectiva() { return accionCorrectiva; }
   public String getComentarios() { return comentarios; }
-  public String getAccion() { return accion; }
-  public BigDecimal getCosto() { return costo; }
   public String getTecnico() { return tecnico; }
   public String getFirmaTecnico() { return firmaTecnico; }
   public String getFirmante() { return firmante; }
   public String getFirma() { return firma; }
   public String getCreadoPor() { return creadoPor; }
   public Instant getCreadoEn() { return creadoEn; }
-  public List<Material> getMateriales() { return materiales; }
 }
