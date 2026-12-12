@@ -18,16 +18,17 @@ server:
 
 app:
   jwt:
-    secret: ${JWT_SECRET}               # mínimo 32 caracteres
+    secret: ${JWT_SECRET:una-cadena-larga-y-aleatoria-de-mas-de-32-caracteres}               # mínimo 32 caracteres
   cors:
     origins: ${CORS_ORIGINS:http://localhost:3000}
   admin:
-    usuario: ${ADMIN_USUARIO:}          # solo se usa si la tabla usuario está vacía
+    usuario: ${ADMIN_USUARIO:flavio7}          # solo se usa si la tabla usuario está vacía
     clave: ${ADMIN_CLAVE:}
-    correo: ${ADMIN_CORREO:}            # opcional, para poder recuperar la contraseña
+    correo: ${ADMIN_CORREO:flavividalhuax@gmail.com}            # opcional, para poder recuperar la contraseña
   registro:
-    codigo: ${CODIGO_REGISTRO:}         # código que se pide para crear cuentas; vacío = registro deshabilitado
+    codigo: 41007177789flavio #${CODIGO_REGISTRO:41007177789flavio}         # código que se pide para crear cuentas; vacío = registro deshabilitado
   recuperacion:
     url-base: ${APP_URL:http://localhost:3000}   # dirección pública del sitio, para el enlace del correo
-    remitente: ${MAIL_REMITENTE:}
-    mostrar-enlace-en-log: false        # solo para pruebas locales sin SMTP
+    remitente: ${MAIL_REMITENTE:flavioseve7@outlook.com}
+    mostrar-enlace-en-log: true        # solo para pruebas locales sin SMTP
+   # url-base: http://localhost:4200/recuperar-password

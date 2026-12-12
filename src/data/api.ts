@@ -2,7 +2,7 @@ import { guardarToken, salir, token } from './auth'
 
 // En desarrollo, vite redirige /api a http://localhost:8080 (ver vite.config.mts).
 // En producción define VITE_API_URL, por ejemplo https://api.tudominio.com/api
-const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '/api'
+const BASE = (import.meta.env.VITE_API_URL as string | undefined) ??  '/api'     
 
 export class ApiError extends Error {
   status: number
