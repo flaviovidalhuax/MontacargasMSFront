@@ -35,7 +35,7 @@ mvn spring-boot:run
 - `POST /api/auth/olvide` `{correo}` envía el enlace de recuperación (responde igual exista o no el correo)
 - `POST /api/auth/restablecer` `{token, clave}` cambia la contraseña (el enlace vale 30 minutos y es de un solo uso)
 - `POST /api/ordenes` crea una orden con su firma (requiere `Authorization: Bearer <token>`)
-- `GET /api/ordenes` últimas 100 órdenes
+- `GET /api/ordenes?q=1678` busca por número de orden (parcial) o nombre de cliente; sin `q` devuelve las 100 más recientes
 - `GET /api/ordenes/{id}` orden completa con firma
 
 ## Notas de seguridad

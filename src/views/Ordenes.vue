@@ -1,52 +1,86 @@
 <template>
   <section class="wrap seccion">
-    <h1 class="titulo">Órdenes guardadas</h1>
-    <v-alert v-if="error" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
-    <p v-else-if="!cargando && !ordenes.length" class="entrada">Todavía no hay órdenes. <router-link to="/orden">Crea la primera.</router-link></p>
+    <h1 class="titulo">Órdenes de servicio</h1>
+
+    <div class="barra">
+      <v-text-field id="buscar" v-model="q" label="Buscar por número de orden o cliente" prepend-inner-icon="mdi-magnify"
+        clearable hide-details autofocus inputmode="search" @keyup.enter="buscar" @click:clear="q = ''" />
+      <v-btn color="primary" size="large" @click="buscar">Buscar</v-btn>
+      <v-btn variant="tonal" size="large" prepend-icon="mdi-plus" to="/orden">Nueva orden</v-btn>
+    </div>
+
+    <v-alert v-if="error" type="error" variant="tonal" class="my-4">{{ error }}</v-alert>
+    <p v-else-if="!cargando && !ordenes.length" class="entrada mt-4">
+      {{ q ? `No hay órdenes que coincidan con "${q}".` : 'Todavía no hay órdenes.' }}
+    </p>
 
     <div v-if="ordenes.length" class="tabla">
       <table>
         <thead>
-          <tr><th>#</th><th>Fecha</th><th>Empresa</th><th>Cliente</th><th>Acción</th><th class="num">Costo</th><th /></tr>
+          <tr><th>No.</th><th>Fecha</th><th>Cliente</th><th>Equipo</th><th>Estado</th><th>Técnico</th><th /></tr>
         </thead>
         <tbody>
           <tr v-for="o in ordenes" :key="o.id">
-            <td>{{ o.id }}</td>
-            <td>{{ new Date(o.creadoEn).toLocaleString('es-MX') }}</td>
+            <td><strong>{{ o.numeroOrden }}</strong></td>
+            <td>{{ o.fecha ? o.fecha.split('-').reverse().join('/') : '—' }}</td>
             <td>{{ o.empresa }}</td>
-            <td>{{ o.numeroCliente ?? '—' }}</td>
-            <td>{{ o.accion }}</td>
-            <td class="num">{{ o.costo === null ? '—' : o.costo.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }) }}</td>
+            <td>{{ [o.marca, o.modelo].filter(Boolean).join(' ') || '—' }}<span v-if="o.serie" class="serie"> · {{ o.serie }}</span></td>
+            <td>
+              <v-chip v-if="o.estadoEquipo" size="small" :color="o.estadoEquipo === 'DETENIDO' ? 'error' : 'success'" variant="tonal">
+                {{ o.estadoEquipo === 'DETENIDO' ? 'Detenido' : 'Trabajando' }}
+              </v-chip>
+              <span v-else>—</span>
+            </td>
+            <td>{{ o.tecnico ?? '—' }}</td>
             <td><v-btn size="small" variant="tonal" :to="{ path: '/orden', query: { id: o.id } }">Abrir</v-btn></td>
           </tr>
         </tbody>
       </table>
     </div>
+    <p v-if="ordenes.length === 100" class="nota">Se muestran las 100 más recientes. Usa el buscador para encontrar otras.</p>
   </section>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { listarOrdenes, type OrdenResumen } from '@/data/api'
 
+const q = ref('')
 const ordenes = ref<OrdenResumen[]>([])
 const cargando = ref(true)
 const error = ref('')
+let temporizador: number | undefined
+let ultima = 0
 
-onMounted(async () => {
+async function buscar () {
+  window.clearTimeout(temporizador)
+  const mia = ++ultima
+  cargando.value = true
+  error.value = ''
   try {
-    ordenes.value = await listarOrdenes()
+    const r = await listarOrdenes((q.value ?? '').trim())
+    if (mia === ultima) ordenes.value = r
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'No se pudieron cargar las órdenes.'
+    if (mia === ultima) error.value = e instanceof Error ? e.message : 'No se pudieron cargar las órdenes.'
   } finally {
-    cargando.value = false
+    if (mia === ultima) cargando.value = false
   }
+}
+
+// Busca solo mientras escribes (con una pausa de medio segundo)
+watch(q, () => {
+  window.clearTimeout(temporizador)
+  temporizador = window.setTimeout(buscar, 500)
 })
+onMounted(buscar)
 </script>
 
 <style scoped>
-.tabla { overflow-x: auto; }
+.barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
+.barra .v-input { flex: 1 1 280px; min-width: 0; }
+.tabla { overflow-x: auto; margin-top: 16px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(128, 128, 128, .3); white-space: nowrap; }
-.num { text-align: right; font-variant-numeric: tabular-nums; }
+.serie { opacity: .7; }
+.nota { margin-top: 12px; opacity: .75; font-size: .85rem; }
 </style>

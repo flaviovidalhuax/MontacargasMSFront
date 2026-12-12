@@ -14,30 +14,53 @@ export class ApiError extends Error {
 
 export interface Material { nombre: string, cantidad: number | null }
 
+/** Datos del formato "Orden de servicio". Lo vacío viaja como null. */
 export interface OrdenNueva {
-  numeroCliente: string
+  numeroOrden: number | null
+  fecha: string | null
+  horaEntrada: string | null
+  horaSalida: string | null
   empresa: string
-  accion: string
-  actividades: string
+  numeroCliente: string | null
+  servicioRequeridoPor: string | null
+  marca: string | null
+  modelo: string | null
+  serie: string | null
+  noEquipo: string | null
+  motor: string | null
+  llantas: string | null
+  capacidad: string | null
+  horometro: string | null
+  estadoEquipo: 'TRABAJANDO' | 'DETENIDO' | null
+  descripcionFalla: string | null
+  accionCorrectiva: string | null
+  comentarios: string | null
+  accion: string | null
   costo: number | null
   materiales: Material[]
-  firmante: string
-  firma: string
+  tecnico: string | null
+  firmaTecnico: string | null
+  firmante: string | null
+  firma: string | null
 }
 
 export interface OrdenDetalle extends OrdenNueva {
   id: number
+  numeroOrden: number
   creadoPor: string
   creadoEn: string
 }
 
 export interface OrdenResumen {
   id: number
-  numeroCliente: string | null
+  numeroOrden: number
   empresa: string
-  accion: string
-  costo: number | null
-  creadoPor: string
+  fecha: string | null
+  marca: string | null
+  modelo: string | null
+  serie: string | null
+  estadoEquipo: string | null
+  tecnico: string | null
   creadoEn: string
 }
 
@@ -82,5 +105,5 @@ export const restablecerClave = (token: string, clave: string) =>
   pedir<{ mensaje: string }>('/auth/restablecer', { method: 'POST', body: JSON.stringify({ token, clave }) })
 
 export const crearOrden = (o: OrdenNueva) => pedir<OrdenDetalle>('/ordenes', { method: 'POST', body: JSON.stringify(o) })
-export const listarOrdenes = () => pedir<OrdenResumen[]>('/ordenes')
+export const listarOrdenes = (q = '') => pedir<OrdenResumen[]>(`/ordenes?q=${encodeURIComponent(q)}`)
 export const obtenerOrden = (id: number) => pedir<OrdenDetalle>(`/ordenes/${id}`)

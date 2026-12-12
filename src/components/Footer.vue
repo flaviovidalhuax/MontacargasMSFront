@@ -6,6 +6,7 @@
         <p v-if="empresa.direccion">{{ empresa.direccion }}</p>
         <p v-if="empresa.telefono">Tel. {{ empresa.telefono }}</p>
         <p v-if="empresa.correo">{{ empresa.correo }}</p>
+        <p v-if="empresa.web">{{ empresa.web }}</p>
       </div>
       <nav>
         <router-link to="/mantenimiento">Mantenimiento</router-link>

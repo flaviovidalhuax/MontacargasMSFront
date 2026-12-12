@@ -8,9 +8,10 @@ export const empresa = {
   // Número de WhatsApp con lada de país, solo dígitos. Ejemplo de formato: 52 + 10 dígitos.
   // Si se deja vacío, WhatsApp pide elegir el contacto.
   whatsapp: '',
-  telefono: '', // 10 dígitos
-  correo: '',
-  direccion: '', // calle, número, colonia, ciudad, C.P.
+  telefono: '442 217 17 50',
+  correo: 'miguel.meza@msmontacargas.com.mx',
+  web: 'www.msmontacargas.com.mx',
+  direccion: 'Unidad Cívica No. 400, Col. Heberto Castillo, Querétaro, Qro. C.P. 76146',
 }
 
 export function enlaceWhatsApp (mensaje: string): string {
