@@ -1,38 +1,36 @@
 <template>
   <section class="wrap seccion">
     <h1 class="titulo">Venta de montacargas</h1>
-    <p class="entrada">Dinos qué cargas, a qué altura y dónde trabajas; te proponemos el equipo.</p>
+    <p class="entrada">Elige un equipo y pide tu cotización. Si no ves el que buscas, cuéntanos qué cargas, a qué altura y dónde trabajas.</p>
 
-    <v-chip-group v-model="filtro" mandatory selected-class="text-primary" class="mb-5">
-      <v-chip v-for="t in tipos" :key="t" :value="t" filter>{{ t }}</v-chip>
-    </v-chip-group>
+    <v-alert v-if="error" type="warning" variant="tonal" class="mb-4">{{ error }}</v-alert>
+    <p v-else-if="!cargando && !cards.length" class="entrada">Pronto publicaremos nuestro catálogo. Mientras tanto, <router-link to="/contacto">escríbenos</router-link>.</p>
+    <CatalogoCarrusel v-else-if="cards.length" :cards="cards" />
 
-    <div class="rejilla">
-      <article v-for="e in visibles" :key="e.nombre" class="tarjeta">
-        <div class="foto"><img :src="foto" alt="Montacargas (imagen ilustrativa)"></div>
-        <h3>{{ e.nombre }}</h3>
-        <p><strong>{{ e.condicion }}</strong></p>
-        <p>{{ e.uso }}</p>
-        <v-btn class="mt-auto" color="primary" :to="{ path: '/contacto', query: { interes: e.nombre } }">Pedir cotización</v-btn>
-      </article>
-    </div>
-    <p class="nota">Imágenes ilustrativas. Disponibilidad sujeta a confirmación.</p>
+    <p v-if="cards.length" class="nota">Imágenes ilustrativas. Disponibilidad sujeta a confirmación.</p>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import foto from '@/assets/galeria/equipos/montacargas-vista-completa.jpg'
-import { equipos } from '@/data/catalogo'
+import { onMounted, ref } from 'vue'
+import CatalogoCarrusel from '@/components/CatalogoCarrusel.vue'
+import { listarCatalogo, type CardEquipo } from '@/data/api'
 
-const tipos = ['Todos', ...new Set(equipos.map(e => e.tipo))]
-const filtro = ref('Todos')
-const visibles = computed(() => equipos.filter(e => filtro.value === 'Todos' || e.tipo === filtro.value))
+const cards = ref<CardEquipo[]>([])
+const cargando = ref(true)
+const error = ref('')
+
+onMounted(async () => {
+  try {
+    cards.value = await listarCatalogo()
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'No se pudo cargar el catálogo.'
+  } finally {
+    cargando.value = false
+  }
+})
 </script>
 
 <style scoped>
-.foto { aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; }
-.foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
-.tarjeta:hover .foto img { transform: scale(1.08); }
-.nota { margin-top: 20px; opacity: .7; font-size: .85rem; }
+.nota { margin-top: 16px; opacity: .7; font-size: .85rem; }
 </style>

@@ -29,12 +29,4 @@ export const proceso = [
   { titulo: 'Entregamos', texto: 'Probamos el equipo y te explicamos lo realizado.' },
 ]
 
-// Categorías de ejemplo: reemplázalas por tu inventario real.
-export const equipos = [
-  { nombre: 'Montacargas de combustión (gas LP)', tipo: 'Combustión', condicion: 'Nuevo o seminuevo', uso: 'Patios, andenes y trabajo continuo.' },
-  { nombre: 'Montacargas eléctrico', tipo: 'Eléctrico', condicion: 'Nuevo o seminuevo', uso: 'Almacenes cerrados, sin emisiones en el punto de uso.' },
-  { nombre: 'Patín y apilador eléctrico', tipo: 'Eléctrico', condicion: 'Nuevo o seminuevo', uso: 'Pasillos reducidos y cargas ligeras.' },
-  { nombre: 'Montacargas diésel', tipo: 'Combustión', condicion: 'Seminuevo', uso: 'Exteriores y cargas pesadas.' },
-]
-
 export const marcas = ['Caterpillar', 'Doosan', 'Nissan', 'Hyundai', 'Toyota']
