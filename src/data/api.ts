@@ -58,11 +58,13 @@ export interface OrdenResumen {
   creadoEn: string
 }
 
-async function pedir<T> (ruta: string, init: RequestInit = {}): Promise<T> {
+// publico: true = no manda el token (páginas abiertas a todos no deben fallar por una sesión vencida)
+async function pedir<T> (ruta: string, init: RequestInit = {}, publico = false): Promise<T> {
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
-  if (init.body) headers.set('Content-Type', 'application/json')
-  if (token.value) headers.set('Authorization', `Bearer ${token.value}`)
+  // Con FormData el navegador pone el Content-Type (con su boundary)
+  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json')
+  if (token.value && !publico) headers.set('Authorization', `Bearer ${token.value}`)
 
   let r: Response
   try {
@@ -79,6 +81,7 @@ async function pedir<T> (ruta: string, init: RequestInit = {}): Promise<T> {
     try { mensaje = (await r.json()).mensaje ?? mensaje } catch { /* sin cuerpo JSON */ }
     throw new ApiError(r.status, mensaje)
   }
+  if (r.status === 204) return undefined as T
   return r.json() as Promise<T>
 }
 
@@ -101,3 +104,26 @@ export const restablecerClave = (token: string, clave: string) =>
 export const crearOrden = (o: OrdenNueva) => pedir<OrdenDetalle>('/ordenes', { method: 'POST', body: JSON.stringify(o) })
 export const listarOrdenes = (q = '') => pedir<OrdenResumen[]>(`/ordenes?q=${encodeURIComponent(q)}`)
 export const obtenerOrden = (id: number) => pedir<OrdenDetalle>(`/ordenes/${id}`)
+
+// ---- Catálogo de equipos (cards con foto y características)
+export interface Caracteristica { nombre: string, valor: string }
+
+export interface CardEquipo {
+  id: number
+  titulo: string
+  datosAdicionales: string | null
+  caracteristicas: Caracteristica[]
+}
+
+export const listarCatalogo = () => pedir<CardEquipo[]>('/catalogo', {}, true)
+
+export function crearCard (datos: { titulo: string, datosAdicionales: string | null, caracteristicas: Caracteristica[] }, foto: File) {
+  const f = new FormData()
+  f.append('datos', new Blob([JSON.stringify(datos)], { type: 'application/json' }))
+  f.append('foto', foto)
+  return pedir<CardEquipo>('/catalogo', { method: 'POST', body: f })
+}
+
+export const borrarCard = (id: number) => pedir<void>(`/catalogo/${id}`, { method: 'DELETE' })
+
+export const urlFotoCard = (id: number) => `${BASE}/catalogo/${id}/foto`

@@ -34,6 +34,8 @@ mvn spring-boot:run
 - `POST /api/auth/registro` `{usuario, correo, clave, codigo}` crea la cuenta y devuelve el token
 - `POST /api/auth/olvide` `{correo}` envía el enlace de recuperación (responde igual exista o no el correo)
 - `POST /api/auth/restablecer` `{token, clave}` cambia la contraseña (el enlace vale 30 minutos y es de un solo uso)
+- `GET /api/catalogo` lista las cards del catálogo (público); `GET /api/catalogo/{id}/foto` devuelve su foto (público)
+- `POST /api/catalogo` (multipart: `datos` JSON + `foto` JPG/PNG/WEBP de hasta 5 MB) y `DELETE /api/catalogo/{id}` requieren sesión
 - `POST /api/ordenes` crea una orden con su firma (requiere `Authorization: Bearer <token>`)
 - `GET /api/ordenes?q=1678` busca por número de orden (parcial) o nombre de cliente; sin `q` devuelve las 100 más recientes
 - `GET /api/ordenes/{id}` orden completa con firma

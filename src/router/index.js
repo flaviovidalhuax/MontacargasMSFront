@@ -8,6 +8,7 @@ import Contac from '../views/Contac.vue'
 import Login from '../views/Login.vue'
 import Orden from '../views/Orden.vue'
 import Ordenes from '../views/Ordenes.vue'
+import Catalogo from '../views/Catalogo.vue'
 import Registro from '../views/Registro.vue'
 import Recuperar from '../views/Recuperar.vue'
 import Restablecer from '../views/Restablecer.vue'
@@ -24,6 +25,7 @@ const routes = [
   { path: '/recuperar', name: 'Recuperar', component: Recuperar },
   { path: '/restablecer', name: 'Restablecer', component: Restablecer },
   { path: '/orden', name: 'Orden', component: Orden, meta: { privada: true } },
+  { path: '/catalogo', name: 'Catalogo', component: Catalogo, meta: { privada: true } },
   { path: '/ordenes', name: 'Ordenes', component: Ordenes, meta: { privada: true } },
   { path: '/servicio1', redirect: '/mantenimiento' },
   { path: '/servicio2', redirect: '/mantenimiento' },

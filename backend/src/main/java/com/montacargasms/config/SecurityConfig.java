@@ -38,6 +38,7 @@ public class SecurityConfig {
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(a -> a
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/catalogo", "/api/catalogo/*/foto").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro",
                 "/api/auth/olvide", "/api/auth/restablecer").permitAll()
             .anyRequest().authenticated())
@@ -72,7 +73,7 @@ public class SecurityConfig {
   CorsConfigurationSource cors(@Value("${app.cors.origins}") List<String> origenes) {
     CorsConfiguration c = new CorsConfiguration();
     c.setAllowedOrigins(origenes);
-    c.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+    c.setAllowedMethods(List.of("GET", "POST", "DELETE", "OPTIONS"));
     c.setAllowedHeaders(List.of("Authorization", "Content-Type"));
     c.setMaxAge(3600L);
     UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
