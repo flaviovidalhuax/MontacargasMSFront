@@ -30,5 +30,5 @@ app:
   recuperacion:
     url-base: ${APP_URL:http://localhost:3000}   # dirección pública del sitio, para el enlace del correo
     remitente: ${MAIL_REMITENTE:flavioseve7@outlook.com}
-    mostrar-enlace-en-log: true        # solo para pruebas locales sin SMTP
+    mostrar-enlace-en-log: false        # solo para pruebas locales sin SMTP
    # url-base: http://localhost:4200/recuperar-password
