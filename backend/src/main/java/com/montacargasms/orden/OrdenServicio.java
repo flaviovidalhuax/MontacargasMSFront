@@ -70,6 +70,18 @@ public class OrdenServicio {
 
   static OrdenServicio desde(OrdenDto.Solicitud s, int numeroOrden, String usuario) {
     OrdenServicio o = new OrdenServicio();
+    o.creadoPor = usuario;
+    o.copiar(s, numeroOrden);
+    return o;
+  }
+
+  /** Reemplaza los datos capturados. No cambia quién la creó ni cuándo. */
+  void actualizar(OrdenDto.Solicitud s, int numeroOrden) {
+    copiar(s, numeroOrden);
+  }
+
+  private void copiar(OrdenDto.Solicitud s, int numeroOrden) {
+    OrdenServicio o = this;
     o.numeroOrden = numeroOrden;
     o.fecha = s.fecha();
     o.horaEntrada = s.horaEntrada();
@@ -92,8 +104,6 @@ public class OrdenServicio {
     o.firmaTecnico = nulo(s.firmaTecnico());
     o.firmante = nulo(s.firmante());
     o.firma = nulo(s.firma());
-    o.creadoPor = usuario;
-    return o;
   }
 
   private static String nulo(String s) {

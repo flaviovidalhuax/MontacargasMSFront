@@ -1,13 +1,16 @@
 <template>
   <section class="wrap seccion">
     <div class="no-print">
-      <h1 class="titulo">{{ soloLectura ? `Orden de servicio ${f.numeroOrden}` : 'Nueva orden de servicio' }}</h1>
-      <p v-if="!soloLectura" class="entrada">Llena el formato, firma y guarda. Después puedes guardarlo como PDF.</p>
+      <h1 class="titulo">{{ titulo }}</h1>
+      <p v-if="!soloLectura && !editando" class="entrada">Llena el formato, firma y guarda. Después puedes descargarlo en PDF o imprimirlo.</p>
+      <p v-if="editando" class="entrada">Corrige lo que haga falta y guarda los cambios. Las firmas se pueden volver a hacer.</p>
 
       <v-alert v-if="aviso" :type="avisoTipo" variant="tonal" class="mb-4">{{ aviso }}</v-alert>
 
       <div v-if="soloLectura" class="acciones mb-2">
-        <v-btn color="primary" prepend-icon="mdi-file-pdf-box" @click="imprimir">Guardar como PDF</v-btn>
+        <v-btn color="primary" prepend-icon="mdi-pencil" :to="{ path: '/orden', query: { id: idActual, editar: '1' } }">Editar</v-btn>
+        <v-btn color="primary" variant="tonal" prepend-icon="mdi-file-pdf-box" @click="imprimir">Descargar PDF</v-btn>
+        <v-btn color="primary" variant="tonal" prepend-icon="mdi-printer" @click="imprimir">Imprimir</v-btn>
         <v-btn variant="tonal" prepend-icon="mdi-plus" to="/orden">Nueva orden</v-btn>
         <v-btn variant="text" prepend-icon="mdi-magnify" to="/ordenes">Buscar órdenes</v-btn>
       </div>
@@ -59,7 +62,8 @@
         </div>
 
         <div class="acciones mt-4">
-          <v-btn type="submit" color="primary" size="large" prepend-icon="mdi-content-save" :loading="guardando" :disabled="!f.empresa.trim()">Guardar orden</v-btn>
+          <v-btn type="submit" color="primary" size="large" prepend-icon="mdi-content-save" :loading="guardando" :disabled="!f.empresa.trim()">{{ editando ? 'Guardar cambios' : 'Guardar orden' }}</v-btn>
+          <v-btn v-if="editando" variant="text" size="large" :disabled="guardando" @click="cancelarEdicion">Cancelar</v-btn>
         </div>
         <p v-if="!f.empresa.trim()" class="nota">Para guardar falta el nombre del cliente.</p>
       </v-form>
@@ -70,11 +74,11 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import DocumentoOrden from '@/components/DocumentoOrden.vue'
 import FirmaPad from '@/components/FirmaPad.vue'
-import { crearOrden, obtenerOrden, type OrdenNueva } from '@/data/api'
+import { actualizarOrden, crearOrden, obtenerOrden, type OrdenNueva } from '@/data/api'
 
 function hoy () {
   return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -112,6 +116,14 @@ const route = useRoute()
 const router = useRouter()
 const guardando = ref(false)
 const soloLectura = ref(false)
+const editando = ref(false)
+const idActual = ref<string | null>(null)
+let mensajePendiente = ''
+
+const titulo = computed(() => {
+  if (editando.value) return `Editar orden ${f.numeroOrden}`
+  return soloLectura.value ? `Orden de servicio ${f.numeroOrden}` : 'Nueva orden de servicio'
+})
 const aviso = ref('')
 const avisoTipo = ref<'success' | 'error'>('success')
 
@@ -146,8 +158,14 @@ async function guardar () {
       firmante: nulo(f.firmante),
       firma: nulo(f.firma),
     }
-    const o = await crearOrden(datos)
-    router.replace({ path: '/orden', query: { id: String(o.id) } })
+    if (editando.value && idActual.value) {
+      const o = await actualizarOrden(Number(idActual.value), datos)
+      mensajePendiente = `Cambios guardados en la orden ${o.numeroOrden}.`
+      router.replace({ path: '/orden', query: { id: String(o.id) } })
+    } else {
+      const o = await crearOrden(datos)
+      router.replace({ path: '/orden', query: { id: String(o.id) } })
+    }
   } catch (e) {
     avisoTipo.value = 'error'
     aviso.value = e instanceof Error ? e.message : 'No se pudo guardar.'
@@ -156,9 +174,18 @@ async function guardar () {
   }
 }
 
-async function cargar (id: unknown) {
+function cancelarEdicion () {
+  router.replace({ path: '/orden', query: { id: idActual.value ?? undefined } })
+}
+
+async function cargar () {
+  const id = route.query.id
+  const quiereEditar = route.query.editar === '1'
+  const accion = route.query.accion
   Object.assign(f, vacio())
   soloLectura.value = false
+  editando.value = false
+  idActual.value = null
   aviso.value = ''
   if (typeof id !== 'string') return
   try {
@@ -188,18 +215,39 @@ async function cargar (id: unknown) {
       firmante: t(o.firmante),
       firma: t(o.firma),
     })
-    soloLectura.value = true
+    idActual.value = id
     avisoTipo.value = 'success'
-    aviso.value = `Orden ${o.numeroOrden} guardada el ${new Date(o.creadoEn).toLocaleString('es-MX')}.`
+    if (quiereEditar) {
+      editando.value = true
+      aviso.value = ''
+    } else {
+      soloLectura.value = true
+      aviso.value = mensajePendiente || `Orden ${o.numeroOrden} guardada el ${new Date(o.creadoEn).toLocaleString('es-MX')}.`
+      if (accion === 'pdf' || accion === 'imprimir') {
+        await nextTick()
+        imprimir()
+        router.replace({ path: '/orden', query: { id } })
+      }
+    }
+    mensajePendiente = ''
   } catch (e) {
     avisoTipo.value = 'error'
     aviso.value = e instanceof Error ? e.message : 'No se pudo abrir la orden.'
   }
 }
 
-function imprimir () { window.print() }
+// El navegador usa el título de la página como nombre del archivo al guardar como PDF.
+function imprimir () {
+  const original = document.title
+  const nombre = `Orden de servicio ${f.numeroOrden} - ${f.empresa}`.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim()
+  const restaurar = () => { document.title = original }
+  document.title = nombre
+  window.addEventListener('afterprint', restaurar, { once: true })
+  window.print()
+}
 
-watch(() => route.query.id, cargar, { immediate: true })
+// Recarga al cambiar de orden, al entrar o salir de la edición o al pedir PDF/imprimir desde la lista.
+watch(() => [route.query.id, route.query.editar, route.query.accion].join('|'), cargar, { immediate: true })
 </script>
 
 <style scoped>

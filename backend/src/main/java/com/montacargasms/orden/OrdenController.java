@@ -12,6 +12,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -63,6 +64,27 @@ class OrdenController {
   Detalle obtener(@PathVariable Long id) {
     return ordenes.findById(id).map(OrdenController::aDetalle)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe la orden."));
+  }
+
+  @PutMapping("/{id}")
+  Detalle actualizar(@PathVariable Long id, @Valid @RequestBody Solicitud s) {
+    validarFirma(s.firma());
+    validarFirma(s.firmaTecnico());
+
+    OrdenServicio o = ordenes.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe la orden."));
+
+    // Sin número en la solicitud se conserva el actual; si cambia, no puede repetir otro.
+    int numero = s.numeroOrden() == null ? o.getNumeroOrden() : s.numeroOrden();
+    if (numero != o.getNumeroOrden() && ordenes.existsByNumeroOrden(numero)) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe la orden " + numero + ".");
+    }
+    o.actualizar(s, numero);
+    try {
+      return aDetalle(ordenes.saveAndFlush(o));
+    } catch (DataIntegrityViolationException e) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ese número de orden ya existe.");
+    }
   }
 
   private static void validarFirma(String firma) {

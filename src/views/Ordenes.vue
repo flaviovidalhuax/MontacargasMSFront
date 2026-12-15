@@ -3,7 +3,7 @@
     <h1 class="titulo">Órdenes de servicio</h1>
 
     <div class="barra">
-      <v-text-field id="buscar" v-model="q" label="Buscar por número de orden o cliente" prepend-inner-icon="mdi-magnify"
+      <v-text-field id="buscar" v-model="q" label="Buscar por nombre del cliente o número de orden" prepend-inner-icon="mdi-magnify"
         clearable hide-details autofocus inputmode="search" @keyup.enter="buscar" @click:clear="q = ''" />
       <v-btn color="primary" size="large" @click="buscar">Buscar</v-btn>
       <v-btn variant="tonal" size="large" prepend-icon="mdi-plus" to="/orden">Nueva orden</v-btn>
@@ -32,7 +32,14 @@
               <span v-else>—</span>
             </td>
             <td>{{ o.tecnico ?? '—' }}</td>
-            <td><v-btn size="small" variant="tonal" :to="{ path: '/orden', query: { id: o.id } }">Abrir</v-btn></td>
+            <td class="acciones-fila">
+              <v-btn size="small" variant="tonal" :to="{ path: '/orden', query: { id: o.id } }">Abrir</v-btn>
+              <v-btn size="small" variant="tonal" prepend-icon="mdi-pencil" :to="{ path: '/orden', query: { id: o.id, editar: '1' } }">Editar</v-btn>
+              <v-btn size="small" variant="text" icon="mdi-file-pdf-box" title="Descargar PDF" aria-label="Descargar PDF"
+                :to="{ path: '/orden', query: { id: o.id, accion: 'pdf' } }" />
+              <v-btn size="small" variant="text" icon="mdi-printer" title="Imprimir" aria-label="Imprimir"
+                :to="{ path: '/orden', query: { id: o.id, accion: 'imprimir' } }" />
+            </td>
           </tr>
         </tbody>
       </table>
@@ -82,5 +89,6 @@ onMounted(buscar)
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(128, 128, 128, .3); white-space: nowrap; }
 .serie { opacity: .7; }
+.acciones-fila { display: flex; gap: 4px; align-items: center; }
 .nota { margin-top: 12px; opacity: .75; font-size: .85rem; }
 </style>

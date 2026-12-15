@@ -102,7 +102,9 @@ export const restablecerClave = (token: string, clave: string) =>
   pedir<{ mensaje: string }>('/auth/restablecer', { method: 'POST', body: JSON.stringify({ token, clave }) })
 
 export const crearOrden = (o: OrdenNueva) => pedir<OrdenDetalle>('/ordenes', { method: 'POST', body: JSON.stringify(o) })
-export const listarOrdenes = (q = '') => pedir<OrdenResumen[]>(`/ordenes?q=${encodeURIComponent(q)}`)
+export const actualizarOrden = (id: number, o: OrdenNueva) =>
+  pedir<OrdenDetalle>(`/ordenes/${id}`, { method: 'PUT', body: JSON.stringify(o) })
+export const listarOrdenes =(q = '') => pedir<OrdenResumen[]>(`/ordenes?q=${encodeURIComponent(q)}`)
 export const obtenerOrden = (id: number) => pedir<OrdenDetalle>(`/ordenes/${id}`)
 
 // ---- Catálogo de equipos (cards con foto y características)
