@@ -30,6 +30,10 @@ public class CatalogoEquipo {
   @Column(nullable = false, length = 120)
   private String titulo;
 
+  /** VENTA o RENTA. */
+  @Column(nullable = false, length = 10)
+  private String tipo = "VENTA";
+
   @Column(columnDefinition = "TEXT")
   private String datosAdicionales;
 
@@ -46,8 +50,9 @@ public class CatalogoEquipo {
 
   protected CatalogoEquipo() {}
 
-  public CatalogoEquipo(String titulo, String datosAdicionales, List<Caracteristica> caracteristicas, String creadoPor) {
+  public CatalogoEquipo(String titulo, String tipo, String datosAdicionales, List<Caracteristica> caracteristicas, String creadoPor) {
     this.titulo = titulo;
+    this.tipo = tipo;
     this.datosAdicionales = datosAdicionales;
     this.caracteristicas = new ArrayList<>(caracteristicas);
     this.creadoPor = creadoPor;
@@ -55,6 +60,7 @@ public class CatalogoEquipo {
 
   public Long getId() { return id; }
   public String getTitulo() { return titulo; }
+  public String getTipo() { return tipo; }
   public String getDatosAdicionales() { return datosAdicionales; }
   public List<Caracteristica> getCaracteristicas() { return caracteristicas; }
 }

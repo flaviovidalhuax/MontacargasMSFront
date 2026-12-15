@@ -1,10 +1,16 @@
 <template>
   <section class="wrap seccion">
     <h1 class="titulo">Catálogo de montacargas</h1>
-    <p class="entrada">Agrega o elimina las cards que se muestran en la página de Venta.</p>
+    <p class="entrada">Agrega o elimina las cards que se muestran en las páginas de Venta y Renta.</p>
 
     <v-form class="formulario" @submit.prevent="agregar">
       <h2 class="subtitulo">Nueva card</h2>
+
+      <p class="etiqueta">¿Dónde se publica?</p>
+      <v-radio-group v-model="f.tipo" inline hide-details class="mb-2">
+        <v-radio label="Venta" value="VENTA" />
+        <v-radio label="Renta" value="RENTA" />
+      </v-radio-group>
 
       <v-text-field id="titulo" v-model="f.titulo" label="Título *" placeholder="Montacargas llantas rudomáticas (pequeños)" counter="120" maxlength="120" />
 
@@ -25,14 +31,21 @@
       <v-alert v-if="error" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
       <v-alert v-if="exito" type="success" variant="tonal" class="mb-4">{{ exito }}</v-alert>
 
-      <v-btn type="submit" color="primary" size="large" prepend-icon="mdi-plus" :loading="guardando">Agregar al catálogo</v-btn>
+      <v-btn type="submit" color="primary" size="large" prepend-icon="mdi-plus" :loading="guardando">{{ f.tipo === 'RENTA' ? 'Agregar a renta' : 'Agregar a venta' }}</v-btn>
     </v-form>
 
     <h2 class="subtitulo mt-12">Cards publicadas</h2>
+    <v-btn-toggle v-model="filtro" mandatory density="comfortable" color="primary" variant="outlined" divided class="mb-4">
+      <v-btn value="TODAS">Todas ({{ cards.length }})</v-btn>
+      <v-btn value="VENTA">Venta ({{ cuantas('VENTA') }})</v-btn>
+      <v-btn value="RENTA">Renta ({{ cuantas('RENTA') }})</v-btn>
+    </v-btn-toggle>
     <v-alert v-if="errorLista" type="error" variant="tonal" class="mb-4">{{ errorLista }}</v-alert>
-    <p v-else-if="!cargando && !cards.length" class="entrada">Todavía no hay cards. Agrega la primera con el formulario.</p>
+    <p v-else-if="!cargando && !visibles.length" class="entrada">
+      {{ cards.length ? 'No hay cards de este tipo.' : 'Todavía no hay cards. Agrega la primera con el formulario.' }}
+    </p>
     <div v-else class="rejilla-cards">
-      <CardEquipo v-for="c in cards" :key="c.id" :card="c" admin @borrar="pedirBorrar" />
+      <CardEquipo v-for="c in visibles" :key="c.id" :card="c" admin @borrar="pedirBorrar" />
     </div>
 
     <v-dialog :model-value="!!porBorrar" max-width="440" @update:model-value="porBorrar = null">
@@ -51,7 +64,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import CardEquipo from '@/components/CardEquipo.vue'
-import { borrarCard, crearCard, listarCatalogo, type CardEquipo as Card } from '@/data/api'
+import { borrarCard, crearCard, listarCatalogo, type CardEquipo as Card, type TipoCard } from '@/data/api'
 
 const MAX_FOTO = 5 * 1024 * 1024
 
@@ -65,6 +78,7 @@ function filasIniciales () {
 }
 
 const f = reactive({
+  tipo: 'VENTA' as TipoCard,
   titulo: '',
   foto: undefined as File | undefined,
   caracteristicas: filasIniciales(),
@@ -72,6 +86,9 @@ const f = reactive({
 })
 
 const cards = ref<Card[]>([])
+const filtro = ref<'TODAS' | TipoCard>('TODAS')
+const visibles = computed(() => (filtro.value === 'TODAS' ? cards.value : cards.value.filter(c => c.tipo === filtro.value)))
+const cuantas = (t: TipoCard) => cards.value.filter(c => c.tipo === t).length
 const cargando = ref(true)
 const errorLista = ref('')
 const guardando = ref(false)
@@ -116,10 +133,11 @@ async function agregar () {
   guardando.value = true
   try {
     const c = await crearCard(
-      { titulo: f.titulo.trim(), datosAdicionales: f.datosAdicionales.trim() || null, caracteristicas },
+      { titulo: f.titulo.trim(), tipo: f.tipo, datosAdicionales: f.datosAdicionales.trim() || null, caracteristicas },
       archivo.value,
     )
-    exito.value = `"${c.titulo}" se agregó al catálogo.`
+    exito.value = `"${c.titulo}" se agregó a ${c.tipo === 'RENTA' ? 'Renta' : 'Venta'}.`
+    filtro.value = c.tipo
     f.titulo = ''
     f.foto = undefined
     f.caracteristicas = filasIniciales()

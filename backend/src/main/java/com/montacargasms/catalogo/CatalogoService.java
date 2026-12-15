@@ -23,8 +23,11 @@ class CatalogoService {
   }
 
   @Transactional(readOnly = true)
-  List<Card> listar() {
-    return equipos.findAllByOrderByIdAsc().stream().map(CatalogoService::aCard).toList();
+  List<Card> listar(String tipo) {
+    var lista = tipo == null || tipo.isBlank()
+        ? equipos.findAllByOrderByIdAsc()
+        : equipos.findAllByTipoOrderByIdAsc(validarTipo(tipo));
+    return lista.stream().map(CatalogoService::aCard).toList();
   }
 
   @Transactional
@@ -51,7 +54,7 @@ class CatalogoService {
         .map(c -> new CatalogoEquipo.Caracteristica(c.nombre().trim(), c.valor().trim()))
         .toList();
     String extra = s.datosAdicionales() == null || s.datosAdicionales().isBlank() ? null : s.datosAdicionales().trim();
-    CatalogoEquipo e = equipos.save(new CatalogoEquipo(s.titulo().trim(), extra, caracteristicas, usuario));
+    CatalogoEquipo e = equipos.save(new CatalogoEquipo(s.titulo().trim(), validarTipo(s.tipo()), extra, caracteristicas, usuario));
     fotos.save(new CatalogoFoto(e.getId(), tipo, bytes));
     return aCard(e);
   }
@@ -70,8 +73,17 @@ class CatalogoService {
     return fotos.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No hay foto."));
   }
 
+  /** Sin tipo se toma VENTA, como las cards anteriores a las rentas. */
+  private static String validarTipo(String tipo) {
+    String t = tipo == null || tipo.isBlank() ? "VENTA" : tipo.trim().toUpperCase();
+    if (!t.equals("VENTA") && !t.equals("RENTA")) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El tipo debe ser VENTA o RENTA.");
+    }
+    return t;
+  }
+
   private static Card aCard(CatalogoEquipo e) {
-    return new Card(e.getId(), e.getTitulo(), e.getDatosAdicionales(),
+    return new Card(e.getId(), e.getTitulo(), e.getTipo(), e.getDatosAdicionales(),
         e.getCaracteristicas().stream().map(c -> new CatalogoDto.Caracteristica(c.nombre(), c.valor())).toList());
   }
 

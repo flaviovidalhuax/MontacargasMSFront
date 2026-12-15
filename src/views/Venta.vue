@@ -22,7 +22,7 @@ const error = ref('')
 
 onMounted(async () => {
   try {
-    cards.value = await listarCatalogo()
+    cards.value = await listarCatalogo('VENTA')
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo cargar el catálogo.'
   } finally {

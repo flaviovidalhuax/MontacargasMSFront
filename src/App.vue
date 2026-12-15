@@ -48,6 +48,7 @@ const enlaces = computed(() => [
   { title: 'Inicio', to: '/' },
   { title: 'Mantenimiento', to: '/mantenimiento' },
   { title: 'Venta', to: '/venta' },
+  { title: 'Renta', to: '/renta' },
   { title: 'Galería', to: '/galeria' },
   { title: 'Contacto', to: '/contacto' },
   ...(sesion.value

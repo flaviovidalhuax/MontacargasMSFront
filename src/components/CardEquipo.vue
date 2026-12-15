@@ -1,6 +1,7 @@
 <template>
   <article class="card">
     <div class="foto"><img :src="urlFotoCard(card.id)" :alt="card.titulo" loading="lazy"></div>
+    <v-chip v-if="admin" class="tipo" size="small" :color="card.tipo === 'RENTA' ? 'secondary' : 'primary'" variant="flat">{{ card.tipo === 'RENTA' ? 'Renta' : 'Venta' }}</v-chip>
     <h3>{{ card.titulo }}</h3>
 
     <table>
@@ -52,5 +53,6 @@ tr + tr > * { border-top: 1px solid var(--c-borde); }
 .extra { margin: 0 20px; white-space: pre-line; overflow-wrap: anywhere; font-size: .9rem; }
 
 .accion { align-self: center; margin-top: auto; padding-inline: 48px; font-weight: 800; letter-spacing: .05em; }
+.tipo { align-self: flex-start; margin: 0 16px 4px; }
 .cotiza { background: var(--ms-amarillo); color: var(--ms-tinta); }
 </style>

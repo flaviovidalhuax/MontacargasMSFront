@@ -110,16 +110,20 @@ export const obtenerOrden = (id: number) => pedir<OrdenDetalle>(`/ordenes/${id}`
 // ---- Catálogo de equipos (cards con foto y características)
 export interface Caracteristica { nombre: string, valor: string }
 
+export type TipoCard = 'VENTA' | 'RENTA'
+
 export interface CardEquipo {
   id: number
   titulo: string
+  tipo: TipoCard
   datosAdicionales: string | null
   caracteristicas: Caracteristica[]
 }
 
-export const listarCatalogo = () => pedir<CardEquipo[]>('/catalogo', {}, true)
+export const listarCatalogo = (tipo?: TipoCard) =>
+  pedir<CardEquipo[]>(tipo ? `/catalogo?tipo=${tipo}` : '/catalogo', {}, true)
 
-export function crearCard (datos: { titulo: string, datosAdicionales: string | null, caracteristicas: Caracteristica[] }, foto: File) {
+export function crearCard (datos: { titulo: string, tipo: TipoCard, datosAdicionales: string | null, caracteristicas: Caracteristica[] }, foto: File) {
   const f = new FormData()
   f.append('datos', new Blob([JSON.stringify(datos)], { type: 'application/json' }))
   f.append('foto', foto)
