@@ -13,7 +13,7 @@ import Catalogo from '../views/Catalogo.vue'
 import Registro from '../views/Registro.vue'
 import Recuperar from '../views/Recuperar.vue'
 import Restablecer from '../views/Restablecer.vue'
-import { sesion } from '../data/auth'
+import { esAdmin, sesion } from '../data/auth'
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -27,7 +27,7 @@ const routes = [
   { path: '/recuperar', name: 'Recuperar', component: Recuperar },
   { path: '/restablecer', name: 'Restablecer', component: Restablecer },
   { path: '/orden', name: 'Orden', component: Orden, meta: { privada: true } },
-  { path: '/catalogo', name: 'Catalogo', component: Catalogo, meta: { privada: true } },
+  { path: '/catalogo', name: 'Catalogo', component: Catalogo, meta: { privada: true, admin: true } },
   { path: '/ordenes', name: 'Ordenes', component: Ordenes, meta: { privada: true } },
   { path: '/servicio1', redirect: '/mantenimiento' },
   { path: '/servicio2', redirect: '/mantenimiento' },
@@ -44,6 +44,7 @@ const router = createRouter({
 router.beforeEach(to => {
   if (sesion.value && (to.name === 'Login' || to.name === 'Registro')) return '/orden'
   if (to.meta.privada && !sesion.value) return { path: '/acceso', query: { destino: to.fullPath } }
+  if (to.meta.admin && !esAdmin.value) return '/orden'
 })
 
 export default router

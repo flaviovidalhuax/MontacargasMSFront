@@ -36,7 +36,7 @@ class AdminInicial implements CommandLineRunner {
       log.warn("No hay usuarios. Define ADMIN_USUARIO y ADMIN_CLAVE (mínimo 10 caracteres) para crear el primero.");
       return;
     }
-    usuarios.save(new Usuario(nombre.trim(), correo, encoder.encode(clave)));
+    usuarios.save(new Usuario(nombre.trim(), correo, encoder.encode(clave), "ADMIN"));
     log.info("Usuario inicial '{}' creado.", nombre.trim());
   }
 }

@@ -77,7 +77,7 @@ async function pedir<T> (ruta: string, init: RequestInit = {}, publico = false):
     throw new ApiError(401, 'Tu sesión expiró. Entra de nuevo.')
   }
   if (!r.ok) {
-    let mensaje = 'Error del servidor.'
+    let mensaje = r.status === 403 ? 'No tienes permiso para hacer esto. Solo los administradores pueden.' : 'Error del servidor.'
     try { mensaje = (await r.json()).mensaje ?? mensaje } catch { /* sin cuerpo JSON */ }
     throw new ApiError(r.status, mensaje)
   }

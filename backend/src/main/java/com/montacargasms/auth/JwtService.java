@@ -19,10 +19,11 @@ class JwtService {
     this.encoder = encoder;
   }
 
-  String emitir(String usuario) {
+  String emitir(String usuario, String rol) {
     Instant ahora = Instant.now();
     JwtClaimsSet claims = JwtClaimsSet.builder()
         .subject(usuario)
+        .claim("rol", rol)
         .issuedAt(ahora)
         .expiresAt(ahora.plus(VIGENCIA))
         .build();

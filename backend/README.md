@@ -45,6 +45,16 @@ mvn spring-boot:run
 - La clave se guarda con BCrypt. Hay límite de 5 intentos fallidos por IP y usuario cada 15 minutos (en memoria).
 - Para más usuarios, inserta filas en `usuario` con una clave BCrypt, o amplía el proyecto con un endpoint de alta.
 
+## Roles
+
+- `ADMIN`: además de las órdenes de servicio, agrega y elimina los equipos de venta y renta (página Catálogo).
+- `USUARIO`: solo órdenes de servicio. Todas las cuentas creadas con el código de registro son `USUARIO`.
+- El primer usuario (`ADMIN_USUARIO`) es `ADMIN`. Al actualizar, la migración V6 vuelve `ADMIN` al usuario más antiguo y los demás quedan como `USUARIO`.
+- El rol va dentro del token. Si cambias un rol, esa persona debe salir y volver a entrar para que se aplique.
+- Para hacer administrador a alguien: `UPDATE usuario SET rol = 'ADMIN' WHERE nombre = 'su_usuario';`
+- Para quitarlo: `UPDATE usuario SET rol = 'USUARIO' WHERE nombre = 'su_usuario';` (el token anterior sigue valiendo hasta 8 horas).
+- Lo exige el servidor: aunque alguien escriba `/catalogo` en la barra, `POST` y `DELETE /api/catalogo` responden 403 sin rol `ADMIN`. Ver el catálogo (`GET`) sigue siendo público.
+
 ## Recuperación de contraseña
 Se envía un correo con un enlace de un solo uso (30 minutos). Sin SMTP configurado, el correo no sale.
 Para pruebas locales puedes poner `app.recuperacion.mostrar-enlace-en-log: true` y copiar el enlace de la consola;

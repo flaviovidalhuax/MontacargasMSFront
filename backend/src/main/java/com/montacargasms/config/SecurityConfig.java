@@ -21,6 +21,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -41,9 +43,22 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.GET, "/api/catalogo", "/api/catalogo/*/foto").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro",
                 "/api/auth/olvide", "/api/auth/restablecer").permitAll()
+            // Solo administradores agregan o eliminan equipos de venta y renta.
+            .requestMatchers(HttpMethod.POST, "/api/catalogo/**").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.DELETE, "/api/catalogo/**").hasRole("ADMIN")
             .anyRequest().authenticated())
-        .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));
+        .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(convertidor())));
     return http.build();
+  }
+
+  /** El rol viaja en el token (claim "rol") y se convierte en ROLE_ADMIN / ROLE_USUARIO. */
+  private static JwtAuthenticationConverter convertidor() {
+    JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+    roles.setAuthoritiesClaimName("rol");
+    roles.setAuthorityPrefix("ROLE_");
+    JwtAuthenticationConverter c = new JwtAuthenticationConverter();
+    c.setJwtGrantedAuthoritiesConverter(roles);
+    return c;
   }
 
   @Bean

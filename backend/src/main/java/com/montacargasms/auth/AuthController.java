@@ -44,6 +44,6 @@ class AuthController {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos.");
     }
     limitador.exito(clave);
-    return new LoginResponse(jwt.emitir(u.getNombre()), u.getNombre());
+    return new LoginResponse(jwt.emitir(u.getNombre(), u.getRol()), u.getNombre());
   }
 }

@@ -42,7 +42,7 @@ class CuentaController {
   @ResponseStatus(HttpStatus.CREATED)
   AuthController.LoginResponse registro(@Valid @RequestBody RegistroRequest r, HttpServletRequest req) {
     Usuario u = cuentas.registrar(r.usuario(), r.correo(), r.clave(), r.codigo(), req.getRemoteAddr());
-    return new AuthController.LoginResponse(jwt.emitir(u.getNombre()), u.getNombre());
+    return new AuthController.LoginResponse(jwt.emitir(u.getNombre(), u.getRol()), u.getNombre());
   }
 
   @PostMapping("/olvide")

@@ -37,7 +37,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useTheme } from 'vuetify'
 import Footer from '@/components/Footer.vue'
 import { enlaceWhatsApp } from '@/data/empresa'
-import { salir, sesion } from '@/data/auth'
+import { esAdmin, salir, sesion } from '@/data/auth'
 
 const route = useRoute()
 const router = useRouter()
@@ -52,7 +52,11 @@ const enlaces = computed(() => [
   { title: 'Galería', to: '/galeria' },
   { title: 'Contacto', to: '/contacto' },
   ...(sesion.value
-    ? [{ title: 'Nueva orden', to: '/orden' }, { title: 'Órdenes', to: '/ordenes' }, { title: 'Catálogo', to: '/catalogo' }]
+    ? [
+        { title: 'Nueva orden', to: '/orden' },
+        { title: 'Órdenes', to: '/ordenes' },
+        ...(esAdmin.value ? [{ title: 'Catálogo', to: '/catalogo' }] : []),
+      ]
     : [{ title: 'Acceso', to: '/acceso' }]),
 ])
 </script>
