@@ -2,7 +2,7 @@
   <v-app>
     <v-app-bar color="primary" density="comfortable" :elevation="4">
       <v-app-bar-nav-icon class="d-md-none" aria-label="Menú" @click="menu = !menu" />
-      <v-app-bar-title>Montacargas M&amp;S</v-app-bar-title>
+      <v-app-bar-title><router-link to="/" class="marca-nombre">Montacargas <span>M&amp;S</span></router-link></v-app-bar-title>
       <div class="d-none d-md-flex">
         <v-btn v-for="e in enlaces" :key="e.to" :to="e.to">{{ e.title }}</v-btn>
       </div>
@@ -62,5 +62,7 @@ const enlaces = computed(() => [
 </script>
 
 <style scoped>
-.flotante { position: fixed; right: 20px; bottom: 20px; z-index: 1000; }
+.flotante { position: fixed; right: 20px; bottom: 20px; z-index: 1000; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+.marca-nombre { color: inherit; text-decoration: none; }
+.marca-nombre span { color: var(--ms-amarillo); }
 </style>

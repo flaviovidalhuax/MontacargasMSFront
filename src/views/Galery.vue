@@ -70,7 +70,7 @@ onUnmounted(() => window.removeEventListener('keydown', teclas))
 <style scoped>
 .mayus { text-transform: capitalize; }
 .mosaico { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-.item { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; cursor: zoom-in; background: var(--ms-naranja); }
+.item { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; cursor: zoom-in; background: var(--ms-tinta); box-shadow: var(--ms-sombra); }
 .item img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
 .item span { position: absolute; inset: auto 0 0; padding: 28px 14px 10px; color: #fff; text-align: left; font-weight: 700; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
 .item:hover img, .item:focus-visible img { transform: scale(1.1); }

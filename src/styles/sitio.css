@@ -1,17 +1,88 @@
-:root { --ms-azul: #0050b8; --ms-amarillo: #ffd100; --ms-naranja: #ff5a0a; --ms-tinta: #0d1b2e; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/*
+ * Diseño: taller industrial limpio. Azul de la marca y amarillo de seguridad
+ * sobre grafito, tarjetas blancas con borde fino, Inter en todo el sitio.
+ */
+:root {
+  --ms-azul: #0050b8;
+  --ms-amarillo: #ffd100;
+  --ms-naranja: #ff5a0a;
+  --ms-tinta: #0d1b2e;
+
+  --ms-fuente: 'Inter', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ms-superficie: #ffffff;
+  --ms-fondo-suave: #eaf0f8;
+  --ms-borde: #d3dce9;
+  --ms-texto-suave: #46566c;
+  --ms-enlace: #0050b8;
+  --ms-foco: #0050b8;
+  --ms-icono-fondo: #e3edff;
+  --ms-sombra: 0 1px 2px rgba(13, 27, 46, .06), 0 10px 28px rgba(13, 27, 46, .08);
+  --ms-sombra-alta: 0 2px 4px rgba(13, 27, 46, .08), 0 16px 36px rgba(13, 27, 46, .16);
+  --ms-peligro: repeating-linear-gradient(-45deg, var(--ms-amarillo) 0 14px, var(--ms-tinta) 14px 28px);
+}
+.v-theme--dark {
+  --ms-superficie: #162234;
+  --ms-fondo-suave: #101b2b;
+  --ms-borde: #2c3b52;
+  --ms-texto-suave: #b4c0d2;
+  --ms-enlace: #8fb0ff;
+  --ms-foco: #ffd100;
+  --ms-icono-fondo: #1f3556;
+  --ms-sombra: 0 1px 2px rgba(0, 0, 0, .4);
+  --ms-sombra-alta: 0 12px 30px rgba(0, 0, 0, .5);
+}
+
+.v-application, .v-btn, .v-field, .v-label, .v-chip, .v-list-item, .v-alert, .v-card { font-family: var(--ms-fuente); }
+.v-application { line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+/* Foco visible para quien navega con teclado */
+:where(a, button, [role='button'], [tabindex]):focus-visible { outline: 3px solid var(--ms-foco); outline-offset: 3px; border-radius: 6px; }
+
+/* Estructura */
 .wrap { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 16px; }
-.seccion { padding-block: 56px; }
-.titulo { font-size: clamp(1.9rem, 4.5vw, 3rem); line-height: 1.1; font-weight: 900; margin-bottom: 12px; }
-.subtitulo { font-size: 1.6rem; font-weight: 700; margin-bottom: 20px; }
-.entrada { font-size: 1.1rem; opacity: .8; max-width: 60ch; margin-bottom: 24px; }
-.rejilla { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
-.tarjeta { border: 1px solid rgba(128,128,128,.3); border-top: 4px solid var(--ms-azul); border-radius: 12px; padding: 22px; transition: transform .25s, box-shadow .25s; display: flex; flex-direction: column; gap: 10px; }
-.tarjeta:hover { transform: translateY(-5px); box-shadow: 0 12px 28px rgba(0,0,0,.18); }
-.tarjeta h3 { font-size: 1.2rem; line-height: 1.25; }
-.tarjeta ul { padding-left: 18px; }
-.acciones { display: flex; gap: 12px; flex-wrap: wrap; }
-.franja { background: var(--ms-azul); color: #fff; }
+.seccion { padding-block: 64px; }
+.rejilla { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.acciones { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* Texto */
+.sobretitulo { font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ms-enlace); margin-bottom: 12px; }
+.titulo { font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.08; font-weight: 800; letter-spacing: -.03em; margin-bottom: 16px; text-wrap: balance; }
+.titulo::after { content: ''; display: block; width: 56px; height: 5px; border-radius: 3px; background: var(--ms-amarillo); margin-top: 16px; }
+.subtitulo { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; font-weight: 800; letter-spacing: -.02em; margin-bottom: 24px; text-wrap: balance; }
+.entrada { font-size: 1.1rem; line-height: 1.6; color: var(--ms-texto-suave); max-width: 62ch; margin-bottom: 28px; }
+.enlaces a { color: var(--ms-enlace); font-weight: 600; }
+
+/* Tarjetas de servicio y de proceso */
+.tarjeta { background: var(--ms-superficie); border: 1px solid var(--ms-borde); border-radius: 16px; padding: 26px; box-shadow: var(--ms-sombra);
+  display: flex; flex-direction: column; gap: 12px; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.tarjeta:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--ms-azul) 45%, var(--ms-borde)); box-shadow: var(--ms-sombra-alta); }
+.tarjeta > .v-icon:first-child { width: 56px !important; height: 56px !important; font-size: 28px !important; border-radius: 14px; background: var(--ms-icono-fondo); }
+.tarjeta h3 { font-size: 1.2rem; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.tarjeta p, .tarjeta li { color: var(--ms-texto-suave); line-height: 1.55; }
+.tarjeta ul { padding-left: 20px; display: grid; gap: 4px; }
+
+/* Paneles: formularios y pantallas de acceso */
+.panel, .estrecha { background: var(--ms-superficie); border: 1px solid var(--ms-borde); border-radius: 18px; box-shadow: var(--ms-sombra); padding: 32px 28px; }
+.estrecha { width: calc(100% - 32px); margin: 48px auto; }
+.panel > .subtitulo:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.panel .subtitulo { font-size: 1.15rem; margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--ms-borde); }
+
+/* Franja azul con borde de seguridad */
+.franja { position: relative; background: var(--ms-azul); color: #fff; padding-top: 74px; }
+.franja::before { content: ''; position: absolute; inset: 0 0 auto; height: 10px; background: var(--ms-peligro); }
+
+/* Cambio de página */
 .pagina-enter-active, .pagina-leave-active { transition: opacity .25s, transform .25s; }
 .pagina-enter-from { opacity: 0; transform: translateY(14px); }
 .pagina-leave-to { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .tarjeta, .pagina-enter-active, .pagina-leave-active { transition: none; } }
+
+/* Barra superior */
+.v-app-bar .v-toolbar-title { font-weight: 800; letter-spacing: -.01em; }
+.v-app-bar .v-btn { text-transform: none; font-weight: 600; letter-spacing: .01em; }
+.v-app-bar .v-btn.v-btn--active { box-shadow: inset 0 -3px 0 var(--ms-amarillo); border-radius: 0; }
+.v-btn { letter-spacing: .02em; }
+
+@media (max-width: 600px) { .seccion { padding-block: 40px; } .estrecha { margin: 28px auto; padding: 24px 18px; } }
+@media (prefers-reduced-motion: reduce) { .tarjeta, .pagina-enter-active, .pagina-leave-active { transition: none; } .tarjeta:hover { transform: none; } }

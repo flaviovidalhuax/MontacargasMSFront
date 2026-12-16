@@ -3,7 +3,7 @@
     <h1 class="titulo">Catálogo de montacargas</h1>
     <p class="entrada">Agrega o elimina las cards que se muestran en las páginas de Venta y Renta.</p>
 
-    <v-form class="formulario" @submit.prevent="agregar">
+    <v-form class="formulario panel" @submit.prevent="agregar">
       <h2 class="subtitulo">Nueva card</h2>
 
       <p class="etiqueta">¿Dónde se publica?</p>

@@ -44,5 +44,8 @@ function enviar () {
 
 <style scoped>
 .estrecha { max-width: 720px; }
-.datos { list-style: none; padding: 0; margin-top: 32px; display: grid; gap: 8px; }
+.datos { list-style: none; padding: 0; margin-top: 32px; display: grid; gap: 10px; }
+.datos li { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--ms-borde); border-radius: 12px; background: var(--ms-fondo-suave); overflow-wrap: anywhere; }
+.datos a { color: var(--ms-enlace); font-weight: 600; text-decoration: none; }
+.datos a:hover { text-decoration: underline; }
 </style>

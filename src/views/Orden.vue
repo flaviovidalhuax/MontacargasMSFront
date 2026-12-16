@@ -15,7 +15,7 @@
         <v-btn variant="text" prepend-icon="mdi-magnify" to="/ordenes">Buscar órdenes</v-btn>
       </div>
 
-      <v-form v-else @submit.prevent="guardar">
+      <v-form v-else class="panel" @submit.prevent="guardar">
         <div class="campos">
           <v-text-field id="numeroOrden" v-model="f.numeroOrden" label="No. de orden" type="number" min="1"
             hint="Déjalo vacío para asignar el siguiente" persistent-hint />
@@ -268,7 +268,7 @@ watch(() => [route.query.id, route.query.editar, route.query.accion].join('|'), 
 <style scoped>
 .campos { display: grid; gap: 0 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .etiqueta { margin: 8px 0 0; font-weight: 600; }
-.nota { margin-top: 8px; opacity: .75; font-size: .85rem; }
+.nota { margin-top: 8px; color: var(--ms-texto-suave); font-size: .85rem; }
 </style>
 
 <style>

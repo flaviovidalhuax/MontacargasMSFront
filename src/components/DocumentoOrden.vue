@@ -99,7 +99,7 @@ const hora = (h: string) => h.slice(0, 5)
 </script>
 
 <style scoped>
-.documento { margin-top: 32px; padding: 24px; background: #fff; color: #111; border: 1px solid #bbb; border-radius: 8px; max-width: 820px; font-size: .9rem; }
+.documento { margin-top: 32px; padding: 24px; background: #fff; color: #111; border: 1px solid #bbb; border-radius: 8px; max-width: 820px; font-size: .9rem; font-family: Roboto, Arial, sans-serif; }
 .cabecera { display: grid; grid-template-columns: 110px 1fr auto; gap: 16px; align-items: center; margin-bottom: 14px; }
 .logo { width: 110px; height: auto; max-width: 100%; }
 .empresa { font-size: .78rem; line-height: 1.35; text-align: center; }

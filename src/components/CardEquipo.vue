@@ -35,7 +35,9 @@ const abierto = ref(false)
 
 <style scoped>
 .card { --c-fondo: #f3f3f3; --c-fila: #ececec; --c-borde: #bdbdbd; --c-enlace: #1a3ea8;
-  display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 0 0 24px; border-radius: 24px; background: var(--c-fondo); overflow: hidden; }
+  display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 0 0 24px; border-radius: 24px; background: var(--c-fondo); overflow: hidden;
+  border: 1px solid var(--c-borde); box-shadow: var(--ms-sombra); transition: transform .2s ease, box-shadow .2s ease; }
+.card:hover { transform: translateY(-3px); box-shadow: var(--ms-sombra-alta); }
 .v-theme--dark .card { --c-fondo: #23272e; --c-fila: #2b3038; --c-borde: #4a505a; --c-enlace: #8fb0ff; }
 
 .foto { aspect-ratio: 4 / 3; background: #fff; display: grid; place-items: center; padding: 12px; }
@@ -54,5 +56,6 @@ tr + tr > * { border-top: 1px solid var(--c-borde); }
 
 .accion { align-self: center; margin-top: auto; padding-inline: 48px; font-weight: 800; letter-spacing: .05em; }
 .tipo { align-self: flex-start; margin: 0 16px 4px; }
-.cotiza { background: var(--ms-amarillo); color: var(--ms-tinta); }
+.cotiza { background: var(--ms-amarillo); color: var(--ms-tinta); box-shadow: 0 3px 0 rgba(13, 27, 46, .25); }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
 </style>

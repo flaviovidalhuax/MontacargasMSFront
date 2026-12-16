@@ -15,8 +15,8 @@ export default createVuetify({
   theme: {
     defaultTheme: 'system',
     themes: {
-      light: { colors: { primary: '#0050B8', secondary: '#FFD100' } },
-      dark: { colors: { primary: '#2F7BE0', secondary: '#FFD100' } },
+      light: { colors: { primary: '#0050B8', secondary: '#FFD100', background: '#F4F7FB', surface: '#FFFFFF' } },
+      dark: { colors: { primary: '#2F7BE0', secondary: '#FFD100', background: '#0B1523', surface: '#162234' } },
     },
   },
 })

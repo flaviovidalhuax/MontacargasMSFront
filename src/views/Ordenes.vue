@@ -98,10 +98,13 @@ onMounted(buscar)
 <style scoped>
 .barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
 .barra .v-input { flex: 1 1 280px; min-width: 0; }
-.tabla { overflow-x: auto; margin-top: 16px; }
+.tabla { overflow-x: auto; margin-top: 16px; background: var(--ms-superficie); border: 1px solid var(--ms-borde); border-radius: 14px; box-shadow: var(--ms-sombra); }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(128, 128, 128, .3); white-space: nowrap; }
-.serie { opacity: .7; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--ms-borde); white-space: nowrap; }
+th { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ms-texto-suave); background: var(--ms-fondo-suave); }
+tbody tr:hover { background: var(--ms-fondo-suave); }
+tbody tr:last-child td { border-bottom: 0; }
+.serie { color: var(--ms-texto-suave); }
 .acciones-fila { display: flex; gap: 4px; align-items: center; }
-.nota { margin-top: 12px; opacity: .75; font-size: .85rem; }
+.nota { margin-top: 12px; color: var(--ms-texto-suave); font-size: .85rem; }
 </style>
