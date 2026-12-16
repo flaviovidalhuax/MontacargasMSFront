@@ -3,10 +3,15 @@ package com.montacargasms.orden;
 import com.montacargasms.orden.OrdenDto.Detalle;
 import com.montacargasms.orden.OrdenDto.Solicitud;
 import jakarta.validation.Valid;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -64,6 +69,20 @@ class OrdenController {
   Detalle obtener(@PathVariable Long id) {
     return ordenes.findById(id).map(OrdenController::aDetalle)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe la orden."));
+  }
+
+  /** Descarga la orden como archivo PDF. */
+  @GetMapping("/{id}/pdf")
+  ResponseEntity<byte[]> pdf(@PathVariable Long id) {
+    OrdenServicio o = ordenes.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe la orden."));
+    String nombre = ("Orden de servicio " + o.getNumeroOrden() + " - " + o.getEmpresa())
+        .replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").replaceAll("\\s+", " ").trim();
+    return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_PDF)
+        .header(HttpHeaders.CONTENT_DISPOSITION,
+            ContentDisposition.attachment().filename(nombre + ".pdf", StandardCharsets.UTF_8).build().toString())
+        .body(OrdenPdf.generar(o));
   }
 
   @PutMapping("/{id}")

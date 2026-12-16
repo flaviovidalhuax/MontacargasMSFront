@@ -104,7 +104,36 @@ export const restablecerClave = (token: string, clave: string) =>
 export const crearOrden = (o: OrdenNueva) => pedir<OrdenDetalle>('/ordenes', { method: 'POST', body: JSON.stringify(o) })
 export const actualizarOrden = (id: number, o: OrdenNueva) =>
   pedir<OrdenDetalle>(`/ordenes/${id}`, { method: 'PUT', body: JSON.stringify(o) })
-export const listarOrdenes =(q = '') => pedir<OrdenResumen[]>(`/ordenes?q=${encodeURIComponent(q)}`)
+
+/** Baja la orden como archivo PDF (lo genera el servidor). */
+export async function descargarPdfOrden (id: number, numeroOrden: number, cliente: string) {
+  let r: Response
+  try {
+    r = await fetch(`${BASE}/ordenes/${id}/pdf`, {
+      headers: { Authorization: `Bearer ${token.value ?? ''}`, Accept: 'application/pdf, application/json' },
+    })
+  } catch {
+    throw new ApiError(0, 'No se pudo conectar con el servidor.')
+  }
+  if (r.status === 401) {
+    salir()
+    throw new ApiError(401, 'Tu sesión expiró. Entra de nuevo.')
+  }
+  if (!r.ok) {
+    let mensaje = 'No se pudo generar el PDF.'
+    try { mensaje = (await r.json()).mensaje ?? mensaje } catch { /* sin cuerpo JSON */ }
+    throw new ApiError(r.status, mensaje)
+  }
+  const url = URL.createObjectURL(await r.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `Orden de servicio ${numeroOrden} - ${cliente}`.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() + '.pdf'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
+export const listarOrdenes = (q = '') => pedir<OrdenResumen[]>(`/ordenes?q=${encodeURIComponent(q)}`)
 export const obtenerOrden = (id: number) => pedir<OrdenDetalle>(`/ordenes/${id}`)
 
 // ---- Catálogo de equipos (cards con foto y características)

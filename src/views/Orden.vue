@@ -9,7 +9,7 @@
 
       <div v-if="soloLectura" class="acciones mb-2">
         <v-btn color="primary" prepend-icon="mdi-pencil" :to="{ path: '/orden', query: { id: idActual, editar: '1' } }">Editar</v-btn>
-        <v-btn color="primary" variant="tonal" prepend-icon="mdi-file-pdf-box" @click="imprimir">Descargar PDF</v-btn>
+        <v-btn color="primary" variant="tonal" prepend-icon="mdi-file-pdf-box" :loading="bajando" @click="descargarPdf">Descargar PDF</v-btn>
         <v-btn color="primary" variant="tonal" prepend-icon="mdi-printer" @click="imprimir">Imprimir</v-btn>
         <v-btn variant="tonal" prepend-icon="mdi-plus" to="/orden">Nueva orden</v-btn>
         <v-btn variant="text" prepend-icon="mdi-magnify" to="/ordenes">Buscar órdenes</v-btn>
@@ -78,7 +78,7 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import DocumentoOrden from '@/components/DocumentoOrden.vue'
 import FirmaPad from '@/components/FirmaPad.vue'
-import { actualizarOrden, crearOrden, obtenerOrden, type OrdenNueva } from '@/data/api'
+import { actualizarOrden, crearOrden, descargarPdfOrden, obtenerOrden, type OrdenNueva } from '@/data/api'
 
 function hoy () {
   return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -115,6 +115,7 @@ const f = reactive(vacio())
 const route = useRoute()
 const router = useRouter()
 const guardando = ref(false)
+const bajando = ref(false)
 const soloLectura = ref(false)
 const editando = ref(false)
 const idActual = ref<string | null>(null)
@@ -223,7 +224,7 @@ async function cargar () {
     } else {
       soloLectura.value = true
       aviso.value = mensajePendiente || `Orden ${o.numeroOrden} guardada el ${new Date(o.creadoEn).toLocaleString('es-MX')}.`
-      if (accion === 'pdf' || accion === 'imprimir') {
+      if (accion === 'imprimir') {
         await nextTick()
         imprimir()
         router.replace({ path: '/orden', query: { id } })
@@ -233,6 +234,20 @@ async function cargar () {
   } catch (e) {
     avisoTipo.value = 'error'
     aviso.value = e instanceof Error ? e.message : 'No se pudo abrir la orden.'
+  }
+}
+
+async function descargarPdf () {
+  if (!idActual.value) return
+  bajando.value = true
+  aviso.value = ''
+  try {
+    await descargarPdfOrden(Number(idActual.value), Number(f.numeroOrden), f.empresa)
+  } catch (e) {
+    avisoTipo.value = 'error'
+    aviso.value = e instanceof Error ? e.message : 'No se pudo descargar el PDF.'
+  } finally {
+    bajando.value = false
   }
 }
 

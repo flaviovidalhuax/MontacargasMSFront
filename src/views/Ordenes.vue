@@ -36,7 +36,7 @@
               <v-btn size="small" variant="tonal" :to="{ path: '/orden', query: { id: o.id } }">Abrir</v-btn>
               <v-btn size="small" variant="tonal" prepend-icon="mdi-pencil" :to="{ path: '/orden', query: { id: o.id, editar: '1' } }">Editar</v-btn>
               <v-btn size="small" variant="text" icon="mdi-file-pdf-box" title="Descargar PDF" aria-label="Descargar PDF"
-                :to="{ path: '/orden', query: { id: o.id, accion: 'pdf' } }" />
+                :loading="bajando === o.id" @click="bajar(o)" />
               <v-btn size="small" variant="text" icon="mdi-printer" title="Imprimir" aria-label="Imprimir"
                 :to="{ path: '/orden', query: { id: o.id, accion: 'imprimir' } }" />
             </td>
@@ -50,12 +50,13 @@
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { listarOrdenes, type OrdenResumen } from '@/data/api'
+import { descargarPdfOrden, listarOrdenes, type OrdenResumen } from '@/data/api'
 
 const q = ref('')
 const ordenes = ref<OrdenResumen[]>([])
 const cargando = ref(true)
 const error = ref('')
+const bajando = ref<number | null>(null)
 let temporizador: number | undefined
 let ultima = 0
 
@@ -71,6 +72,18 @@ async function buscar () {
     if (mia === ultima) error.value = e instanceof Error ? e.message : 'No se pudieron cargar las órdenes.'
   } finally {
     if (mia === ultima) cargando.value = false
+  }
+}
+
+async function bajar (o: OrdenResumen) {
+  bajando.value = o.id
+  error.value = ''
+  try {
+    await descargarPdfOrden(o.id, o.numeroOrden, o.empresa)
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'No se pudo descargar el PDF.'
+  } finally {
+    bajando.value = null
   }
 }
 

@@ -39,6 +39,8 @@ mvn spring-boot:run
 - `POST /api/ordenes` crea una orden con su firma (requiere `Authorization: Bearer <token>`)
 - `GET /api/ordenes?q=1678` busca por número de orden (parcial) o nombre de cliente; sin `q` devuelve las 100 más recientes
 - `GET /api/ordenes/{id}` orden completa con firma
+- `GET /api/ordenes/{id}/pdf` descarga la orden como archivo PDF (la genera el servidor con OpenPDF)
+- `PUT /api/ordenes/{id}` corrige una orden guardada
 
 ## Notas de seguridad
 - Usa HTTPS en producción (el token y los datos viajan por la red).
