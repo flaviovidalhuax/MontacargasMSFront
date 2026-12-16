@@ -22,7 +22,7 @@ class CuentaController {
       @NotBlank @Size(min = 3, max = 60) @Pattern(regexp = "^[A-Za-z0-9._-]+$", message = "solo letras, números, punto, guion y guion bajo") String usuario,
       @NotBlank @Email @Size(max = 150) String correo,
       @NotBlank @Size(min = 10, max = 72, message = "debe tener entre 10 y 72 caracteres") String clave,
-      @NotBlank @Size(max = 100) String codigo) {}
+      @Size(max = 100) String codigo) {}
 
   record OlvideRequest(@NotBlank @Email @Size(max = 150) String correo) {}
 

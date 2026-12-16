@@ -17,7 +17,7 @@ GRANT ALL ON montacargas.* TO 'ms_api'@'localhost';
 | `JWT_SECRET` | Obligatoria, mínimo 32 caracteres aleatorios |
 | `ADMIN_USUARIO`, `ADMIN_CLAVE` | Crean el primer usuario si no hay ninguno (clave de 10+ caracteres) |
 | `ADMIN_CORREO` | Opcional: correo del primer usuario, para recuperar su contraseña |
-| `CODIGO_REGISTRO` | Código que se pide al crear cuentas. Vacío = el registro queda deshabilitado |
+| `CODIGO_REGISTRO` | Código de administrador: quien lo escribe al crear su cuenta queda como `ADMIN`. Vacío = nadie puede hacerse administrador al registrarse |
 | `APP_URL` | Dirección pública del sitio (para el enlace del correo). Por defecto `http://localhost:3000` |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Servidor SMTP para enviar el correo de recuperación |
 | `MAIL_REMITENTE` | Correo "de" (normalmente igual al usuario SMTP) |
@@ -31,7 +31,7 @@ mvn spring-boot:run
 
 ## Endpoints
 - `POST /api/auth/login` `{usuario, clave}` devuelve `{token, usuario}` (JWT de 8 horas)
-- `POST /api/auth/registro` `{usuario, correo, clave, codigo}` crea la cuenta y devuelve el token
+- `POST /api/auth/registro` `{usuario, correo, clave, codigo?}` crea la cuenta y devuelve el token (`codigo` vacío = usuario normal; correcto = administrador)
 - `POST /api/auth/olvide` `{correo}` envía el enlace de recuperación (responde igual exista o no el correo)
 - `POST /api/auth/restablecer` `{token, clave}` cambia la contraseña (el enlace vale 30 minutos y es de un solo uso)
 - `GET /api/catalogo` lista las cards del catálogo (público); `GET /api/catalogo/{id}/foto` devuelve su foto (público)
@@ -48,7 +48,7 @@ mvn spring-boot:run
 ## Roles
 
 - `ADMIN`: además de las órdenes de servicio, agrega y elimina los equipos de venta y renta (página Catálogo).
-- `USUARIO`: solo órdenes de servicio. Todas las cuentas creadas con el código de registro son `USUARIO`.
+- `USUARIO`: solo órdenes de servicio. Toda cuenta creada sin código es `USUARIO`; con el código correcto es `ADMIN` (un código incorrecto no crea la cuenta).
 - El primer usuario (`ADMIN_USUARIO`) es `ADMIN`. Al actualizar, la migración V6 vuelve `ADMIN` al usuario más antiguo y los demás quedan como `USUARIO`.
 - El rol va dentro del token. Si cambias un rol, esa persona debe salir y volver a entrar para que se aplique.
 - Para hacer administrador a alguien: `UPDATE usuario SET rol = 'ADMIN' WHERE nombre = 'su_usuario';`

@@ -51,9 +51,9 @@ class CuentaService {
     this.correo = correo;
     this.codigoRegistro = codigoRegistro.trim();
     if (this.codigoRegistro.isEmpty()) {
-      log.warn("Registro deshabilitado: CODIGO_REGISTRO está vacío.");
+      log.warn("CODIGO_REGISTRO está vacío: nadie podrá crear cuentas de administrador por registro (las cuentas sin código siguen siendo usuarios normales).");
     } else {
-      log.info("Registro habilitado; el código configurado tiene {} caracteres.", this.codigoRegistro.length());
+      log.info("Código de administrador configurado ({} caracteres). Cuentas sin código: usuario normal.", this.codigoRegistro.length());
     }
     this.urlBase = urlBase.endsWith("/") ? urlBase.substring(0, urlBase.length() - 1) : urlBase;
     this.remitente = remitente;
@@ -62,14 +62,20 @@ class CuentaService {
 
   @Transactional
   Usuario registrar(String nombre, String correoUsuario, String clave, String codigo, String ip) {
-    if (codigoRegistro.isBlank()) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El registro está deshabilitado.");
-    }
-    String llave = "registro|" + ip;
-    limitador.verificar(llave);
-    if (!MessageDigest.isEqual(codigo.trim().getBytes(StandardCharsets.UTF_8), codigoRegistro.getBytes(StandardCharsets.UTF_8))) {
-      limitador.fallo(llave);
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El código de registro no es correcto.");
+    // Sin código se crea un usuario normal; con el código correcto, un administrador.
+    String rol = "USUARIO";
+    String intento = codigo == null ? "" : codigo.trim();
+    if (!intento.isEmpty()) {
+      if (codigoRegistro.isBlank()) {
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No hay código de administrador configurado en el servidor.");
+      }
+      String llave = "registro|" + ip;
+      limitador.verificar(llave);
+      if (!MessageDigest.isEqual(intento.getBytes(StandardCharsets.UTF_8), codigoRegistro.getBytes(StandardCharsets.UTF_8))) {
+        limitador.fallo(llave);
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El código no es correcto. Si no eres administrador, déjalo vacío.");
+      }
+      rol = "ADMIN";
     }
     validarClave(clave);
     String mail = correoUsuario.trim().toLowerCase();
@@ -80,7 +86,7 @@ class CuentaService {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Ese correo ya está registrado.");
     }
     try {
-      return usuarios.saveAndFlush(new Usuario(nombre.trim(), mail, encoder.encode(clave)));
+      return usuarios.saveAndFlush(new Usuario(nombre.trim(), mail, encoder.encode(clave), rol));
     } catch (DataIntegrityViolationException e) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Ese usuario o correo ya existe.");
     }
