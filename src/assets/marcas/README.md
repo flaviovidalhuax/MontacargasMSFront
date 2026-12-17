@@ -1,6 +1,6 @@
-# Imágenes de marcas
+# Logotipos de marcas
 
-Copia aquí una foto por marca, con estos nombres (jpg, jpeg, png o webp):
+Copia en `logos/` el logotipo oficial de cada marca (svg o png con fondo transparente):
 
 - caterpillar
 - doosan
@@ -8,4 +8,5 @@ Copia aquí una foto por marca, con estos nombres (jpg, jpeg, png o webp):
 - hyundai
 - toyota
 
-Aparece al pasar el cursor sobre la marca. Usa fotos propias o con permiso.
+Si falta un archivo, se muestra el nombre en texto. Los logotipos son marcas registradas:
+úsalos según los lineamientos de cada fabricante.
